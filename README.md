@@ -6,7 +6,7 @@ A one-page web app for Amtgarders who can't decide what to play, or who want the
 
 ## What it does
 
-- Spins a wheel of the eight martial classes. Each slice is that class's sash color.
+- Spins a wheel of all twelve classes: the eight martial classes and the four casters. Each slice is that class's sash color.
 - Spins an optional second wheel for an archetype. It holds the archetypes for whichever class came up, so it unlocks after your first class spin.
 - **Spin both** spins the class, then the archetype. **Spin class** and **Spin archetype** each spin one wheel. You can also tap a wheel to spin it.
 - Shows the result in large type above the wheels, on a ribbon in your class's sash color, and reminds you which sash to grab.
@@ -22,10 +22,16 @@ A one-page web app for Amtgarders who can't decide what to play, or who want the
 | Archer | Orange | Vanilla, Sniper, Artificer, No Bow 🙁 |
 | Assassin | Black | Vanilla, Rogue, Spy |
 | Barbarian | White | Vanilla, Raider, Berserker, Dodgeball Champion |
+| Bard | Light blue | Vanilla, Combat Caster, Dervish, Legend |
+| Druid | Brown | Vanilla, Avatar of Nature, Ranger, Summoner |
+| Healer | Red | Vanilla, Necromancer, Priest, Warder |
 | Monk | Gray | Vanilla, Medium, Mystic, Ultimate Frisbee |
 | Paladin | Metallic gold | Vanilla, Guardian, Inquisitor |
 | Scout | Green | Vanilla, Hunter, Apex |
 | Warrior | Purple | Vanilla, Marauder, Juggernaut |
+| Wizard | Yellow | Vanilla, Battlemage, Evoker, Warlock |
+
+Classes, sashes and archetypes follow the Amtgard Rules of Play V8.08. Casters may take more than one archetype in play. For now the archetype wheel offers each caster archetype on its own.
 
 Every pick on a wheel is equally likely. To add, remove, or rename a class or archetype, edit the `CLASSES` list near the top of the script in `index.html`. The wheels redraw themselves from it.
 
