@@ -578,7 +578,7 @@ function allowed(r, archs){
 // makes worse less often. Each entry is [which spells, weight]; combos multiply their archetypes' weights.
 const FAVORS = {
   "Combat Caster":    [[r => isEquip(r) && /Weapon|Shield/.test(r[0]), 2]],                // casts with hands full
-  "Dervish":          [[isVerbal, 2.5], [isEquip, .5]],                                    // Verbals double; Equipment costs double
+  "Dervish":          [[isVerbal, 2.5], [r => !isVerbal(r) && !isArch(r), .6], [isEquip, .5]],  // Verbals double; Equipment costs double
   "Legend":           [[r => r[0] === "Extension", 4]],                                    // Extension doubles
   "Avatar of Nature": [[r => isEnch(r) && r[1] <= 4 && r[0] !== "Golem", 2.5]],            // low Enchantments become Self
   "Ranger":           [[isEquip, 3], [isEnch, .5]],                                        // Equipment free; Enchantments double cost
@@ -590,6 +590,13 @@ const FAVORS = {
                        [r => ["Persistent", "Elemental Barrage"].includes(r[0]), 0]],    // useless with no Enchantments or Magic Balls
   "Evoker":           [[r => r[0] === "Elemental Barrage", 12]],                           // Elemental Barrage Charge x10
   "Warlock":          [[r => (isVerbal(r) || isBall(r)) && ["Death", "Flame"].includes(r[5]), 3]],  // Death and Flame double
+};
+
+// Soft budgets: past this many points on matching spells, each further point halves their chance of being picked,
+// so a list spends some there but not much. Verbals give a Dervish double the uses, so every point elsewhere costs it;
+// a few on Equipment, Experienced, songs or other Enchantments is still worth it.
+const SOFT_CAPS = {
+  "Dervish": [[r => !isVerbal(r) && !isArch(r), 3]],
 };
 
 // Your picks, layered on top of FAVORS: spells people actually play. Each weight multiplies that spell's chance of
@@ -662,6 +669,15 @@ function generate(cls, archs, label){
     if (r[0] === "Experienced") n = Math.min(n, chargeable().length);
     return Math.max(0, n);
   };
+  // How much the soft budgets shrink r's chance, given what's already bought.
+  const budget = r => {
+    let f = 1;
+    for (const a of archs) for (const [match, cap] of SOFT_CAPS[a] || []) if (match(r)){
+      const spent = [...buy].reduce((t, [q, n]) => t + (match(q) ? n * costFor(q, archs) : 0), 0);
+      f *= .5 ** Math.max(0, spent + costFor(r, archs) - cap);
+    }
+    return f;
+  };
   const take = (r, n, L) => {
     pay(L, n * costFor(r, archs));
     buy.set(r, (buy.get(r) || 0) + n);
@@ -685,12 +701,12 @@ function generate(cls, archs, label){
         if (mayStop) break;
         const more = opts.filter(r => buy.has(r) && most(r, L) > 0);
         if (!more.length) break;
-        take(pickWeighted(more, more.map(r => weightFor(r, cls, label, archs))), 1, L);
+        take(pickWeighted(more, more.map(r => weightFor(r, cls, label, archs) * budget(r))), 1, L);
         continue;
       }
       // Stopping competes with the open spells by weight: with ordinary spells it happens STOP[L] of the time, more
       // often when only weak picks are left (Innate is a Warlock's only 2nd-level option) and less with favorites open.
-      const ws = fresh.map(r => weightFor(r, cls, label, archs)), total = ws.reduce((a, b) => a + b, 0);
+      const ws = fresh.map(r => weightFor(r, cls, label, archs) * budget(r)), total = ws.reduce((a, b) => a + b, 0);
       if (mayStop && Math.random() * (total + STOP[L] / (1 - STOP[L]) * fresh.length) >= total) break;
       const r = pickWeighted(fresh, ws);
       const ns = Array.from({length: most(r, L)}, (_, i) => i + 1);
