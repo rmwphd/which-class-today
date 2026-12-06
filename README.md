@@ -14,7 +14,7 @@ A one-page web app for Amtgarders who can't decide what to play, or who want the
 - Lets you take classes off the wheel. Left your bow at home? Tap Archer under **Classes on the wheel** and the wheel redraws without it. At least one class always stays on. Your choices are saved in your browser for next time.
 - For a caster, finds a spell list with that archetype. Pick the archetype by spinning or from the menu, then:
   - **Find a player's list** picks a list another player shared on [Listmancer](https://listmancer.com/) with exactly that archetype or combo, with links to it there and in [Sappy Spellbook](https://mythronn.github.io/sappyspellbook/).
-  - **Roll a random list** builds a random level 6 list with Look the Part (31 points) around the archetype and opens it in Sappy Spellbook. It follows roll-down points and each archetype's cost changes and limits, such as Dervish doubling Equipment, Necromancer barring the Protection school and Warlock keeping Verbals and Magic Balls to Death and Flame. Listmancer's validator confirms the points add up. It doesn't check archetype limits, so the page applies those itself, and player lists that break them are skipped.
+  - **Roll a random list** builds a random level 6 list with Look the Part (31 points) around the archetype and opens it in Sappy Spellbook. It follows roll-down points and each archetype's cost changes and limits, such as Dervish doubling Equipment, Necromancer barring the Protection school and Warlock keeping Verbals and Magic Balls to Death and Flame. Spells the archetype improves are more likely (Warlock leans on Death and Flame, Evoker on Elemental Barrage), extra copies of the same spell get less likely, and the roller only rolls points down when the lower levels can spend them, so every list uses all 31 points. It can buy Experienced, which boosts a Verbal without a Charge, as Sappy Spellbook does. Listmancer's validator confirms the points add up. It doesn't check archetype limits, so the page applies those itself, and player lists that break them are skipped.
 - Works on phones and needs no account. It only contacts Listmancer and Sappy Spellbook when you press a spell list button.
 
 ## Classes and archetypes
@@ -35,6 +35,8 @@ A one-page web app for Amtgarders who can't decide what to play, or who want the
 | Wizard | Yellow | Vanilla, Battlemage, Evoker, Warlock, Battlelock |
 
 Classes, sashes and archetypes follow the Amtgard Rules of Play V8.08. Casters may take more than one archetype in play, so each caster's wheel also offers the combos that work: CC is Combat Caster, AoN is Avatar of Nature, and Battlelock is Battlemage plus Warlock.
+
+To steer random spell lists toward what people actually play, add weights to `PICKS` in `index.html`, next to `FAVORS`, which holds the tilts that come from the rules. A weight of 5 makes a spell five times as likely, .5 half as likely and 0 never. Key a block by class (`Wizard`), archetype (`Warlock`) or combo (`Battlelock`). A misspelled name shows a warning in the browser console. Weights never make a list illegal: banned spells stay out of reach whatever their weight.
 
 Every pick on a wheel is equally likely. To add, remove, or rename a class or archetype, edit the `CLASSES` list near the top of the script in `index.html`. The wheels redraw themselves from it.
 
