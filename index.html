@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Which Class Today?</title>
+<meta name="description" content="Can't pick an Amtgard class? Spin for one, then spin for an archetype if you dare.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&display=swap">
+<style>
+[hidden]{display:none!important}
+:root{
+  --bg:#eceef2; --surface:#f9fafb; --ink:#171a20; --muted:#5a606c; --line:#d3d7df;
+  --accent:#a3242f; --accent-ink:#ffffff;
+  --rim:#2a2522; --seam:rgba(20,16,14,.55); --hub:#d9ad3a; --empty:#c9cdd5; --empty-ink:#4c525d;
+  --edge:rgba(0,0,0,.45);
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#121419; --surface:#1a1d24; --ink:#e6e8ee; --muted:#9aa1ae; --line:#2c313b;
+  --accent:#ef6b6b; --accent-ink:#1c0a0b;
+  --rim:#0a0908; --empty:#2f343e; --empty-ink:#9aa1ae; --edge:rgba(255,255,255,.55);
+  color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#121419; --surface:#1a1d24; --ink:#e6e8ee; --muted:#9aa1ae; --line:#2c313b;
+  --accent:#ef6b6b; --accent-ink:#1c0a0b;
+  --rim:#0a0908; --empty:#2f343e; --empty-ink:#9aa1ae; --edge:rgba(255,255,255,.55);
+  color-scheme:dark }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 40px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin-bottom:12px}
+h1{font-family:var(--display);font-weight:800;font-size:1.9rem;letter-spacing:.01em;margin:0;line-height:1.1}
+header p{margin:0;color:var(--muted);font-size:.95rem}
+
+/* Result: the pick, big, on sash-colored ribbons */
+.result{min-height:clamp(150px,24vw,210px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:14px 8px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.kicker{margin:0;font-family:var(--display);font-weight:600;font-size:.95rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.ribbons{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 14px}
+.rib-wrap{filter:drop-shadow(0 0 .6px var(--edge)) drop-shadow(0 0 .6px var(--edge)) drop-shadow(0 2px 3px rgba(0,0,0,.18))}
+.ribbon{display:block;font-family:var(--display);font-weight:800;line-height:1;letter-spacing:.01em;white-space:nowrap;
+  background:var(--sash,var(--empty));color:var(--sash-ink,var(--empty-ink));
+  clip-path:polygon(0 0,100% 0,calc(100% - .38em) 50%,100% 100%,0 100%,.38em 50%);
+  padding:.14em .78em .16em;transition:background-color .08s}
+#resClass{font-size:clamp(2.6rem,9vw,4.6rem)}
+#resArch{font-size:clamp(1.6rem,5.4vw,2.7rem);font-weight:700}
+.result.idle .ribbon{background:transparent;color:var(--muted);font-weight:600}
+.result.idle .rib-wrap{filter:none}
+.result.spinning .ribbon{opacity:.92}
+.sub{margin:0;color:var(--muted);font-size:.95rem;min-height:1.4em}
+.landed{animation:pop .42s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.82)}100%{transform:scale(1)}}
+
+/* Wheels */
+.wheels{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,4vw,40px);margin-top:16px}
+.wcol{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
+.wtitle{margin:0;font-family:var(--display);font-weight:700;font-size:1.2rem;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:baseline;gap:8px}
+.wtitle small{font-family:var(--body);font-weight:400;font-size:.8rem;letter-spacing:0;text-transform:none;color:var(--muted)}
+.wheel{width:100%;max-width:360px;aspect-ratio:1;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.wheel:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:50%}
+.wheel[aria-disabled="true"]{cursor:default}
+.wheel text{font-family:var(--display);font-weight:700;pointer-events:none;user-select:none}
+.pointer{transform-box:fill-box;transform-origin:50% 0}
+.pointer.flick{animation:flick .14s ease-out}
+@keyframes flick{0%{transform:rotate(-16deg)}100%{transform:rotate(0)}}
+
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.spin1{font-family:var(--display);font-weight:700;font-size:1rem;letter-spacing:.08em;text-transform:uppercase;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 14px;width:100%;max-width:240px}
+.spin1:not(:disabled):hover{border-color:var(--muted)}
+.both{display:block;margin:18px auto 0;font-family:var(--display);font-weight:800;font-size:1.35rem;letter-spacing:.08em;text-transform:uppercase;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:14px 22px;width:100%;max-width:420px;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.both:not(:disabled):active{transform:translateY(1px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+
+/* Class toggles: which classes are on the wheel today */
+.pool{margin:26px auto 0;max-width:620px;border:0;padding:0;text-align:center}
+.pool legend{padding:0;margin:0 auto 4px;font-family:var(--display);font-weight:700;font-size:1.05rem;letter-spacing:.06em;text-transform:uppercase}
+.pool .hint{margin:0 0 10px;color:var(--muted);font-size:.88rem}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-weight:600;font-size:1rem;letter-spacing:.02em;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:5px 14px 5px 6px}
+.chip i{width:20px;height:20px;border-radius:50%;background:var(--sash);box-shadow:inset 0 0 0 1px var(--edge);flex:none}
+.chip[aria-pressed="false"]{color:var(--muted);text-decoration:line-through;border-style:dashed;background:transparent}
+.chip[aria-pressed="false"] i{background:transparent}
+.chip:not(:disabled):hover{border-color:var(--muted)}
+.pool-note{margin:8px 0 0;font-size:.85rem;color:var(--muted);min-height:1.2em}
+
+footer{margin-top:28px;color:var(--muted);font-size:.85rem;max-width:68ch}
+footer p{margin:6px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.landed,.pointer.flick{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-silver" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f4f6f9"/><stop offset=".55" stop-color="#aab2bc"/><stop offset="1" stop-color="#e3e7eb"/>
+    </linearGradient>
+    <linearGradient id="g-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7de8a"/><stop offset=".55" stop-color="#c4921f"/><stop offset="1" stop-color="#f0d27a"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header>
+    <h1>Which Class Today?</h1>
+    <p>For the decision-fatigued and the thrill-seeking. Spin for a class, then an archetype if you dare.</p>
+  </header>
+
+  <main>
+    <section class="result idle" id="result" aria-label="Today's pick">
+      <p class="kicker" id="kicker">Can't decide?</p>
+      <div class="ribbons">
+        <span class="rib-wrap"><span class="ribbon" id="resClass">Spin the wheel</span></span>
+        <span class="rib-wrap" id="archWrap" hidden><span class="ribbon" id="resArch"></span></span>
+      </div>
+      <p class="sub" id="sub"></p>
+    </section>
+    <p class="sr" aria-live="polite" id="announce"></p>
+
+    <div class="wheels">
+      <div class="wcol">
+        <h2 class="wtitle">Class</h2>
+        <svg class="wheel" id="wClass" role="button" tabindex="0" aria-label="Class wheel. Press to spin for a class."></svg>
+        <button type="button" class="spin1" id="btnClass">Spin class</button>
+      </div>
+      <div class="wcol">
+        <h2 class="wtitle">Archetype <small>optional</small></h2>
+        <svg class="wheel" id="wArch" role="button" tabindex="0" aria-label="Archetype wheel. Press to spin for an archetype."></svg>
+        <button type="button" class="spin1" id="btnArch">Spin archetype</button>
+      </div>
+    </div>
+    <button type="button" class="both" id="btnBoth">Spin both</button>
+
+    <fieldset class="pool">
+      <legend>Classes on the wheel</legend>
+      <p class="hint">Left your bow at home? Tap a class to take it off the wheel.</p>
+      <div class="chips" id="chips"></div>
+      <p class="pool-note" id="poolNote" aria-live="polite"></p>
+    </fieldset>
+  </main>
+
+  <footer>
+    <p>The class wheel starts with all eight martial classes. The archetype wheel holds the archetypes for whichever class is up, so spin a class first. Each class wears its sash color from the Amtgard Rules of Play.</p>
+    <p>Tap a wheel or press its button to spin just that one. Which classes are on the wheel is saved in this browser. Nothing is sent anywhere.</p>
+  </footer>
+</div>
+
+<script>
+// Sash colors are each class's garb requirement. `wheel` fills the class wheel; `tones` fill the archetype wheel.
+const CLASSES = [
+  {name:"Anti-Paladin", sash:"metallic silver", wheel:"url(#g-silver)", css:"linear-gradient(135deg,#f4f6f9,#aab2bc 55%,#e3e7eb)", ink:"#1d2126",
+   tones:["#d6dbe1","#f1f3f6","#a9b1ba"], arch:["Vanilla","Corrupter","Infernal"]},
+  {name:"Archer", sash:"orange", wheel:"#e8771e", ink:"#1a0f05",
+   tones:["#e8771e","#f4a462","#b9560c"], arch:["Vanilla","Sniper","Artificer","No Bow 🙁"]},
+  {name:"Assassin", sash:"black", wheel:"#17171a", ink:"#f2f2f2",
+   tones:["#17171a","#34343b","#52525a"], arch:["Vanilla","Rogue","Spy"]},
+  {name:"Barbarian", sash:"white", wheel:"#faf8f2", ink:"#1a1a1a",
+   tones:["#fbf9f4","#ebe5d6","#d9d1bd"], arch:["Vanilla","Raider","Berserker","Dodgeball Champion"]},
+  {name:"Monk", sash:"gray", wheel:"#6f7378", ink:"#ffffff",
+   tones:["#6f7378","#9a9ea3","#4f5256"], arch:["Vanilla","Medium","Mystic","Ultimate Frisbee"]},
+  {name:"Paladin", sash:"metallic gold", wheel:"url(#g-gold)", css:"linear-gradient(135deg,#f7de8a,#c4921f 55%,#f0d27a)", ink:"#2a1c00",
+   tones:["#d9ad3a","#f0d27a","#a87d14"], arch:["Vanilla","Guardian","Inquisitor"]},
+  {name:"Scout", sash:"green", wheel:"#2f7d3a", ink:"#ffffff",
+   tones:["#2f7d3a","#5aa864","#1d5a26"], arch:["Vanilla","Hunter","Apex"]},
+  {name:"Warrior", sash:"purple", wheel:"#6a3a9e", ink:"#ffffff",
+   tones:["#6a3a9e","#9468c6","#4a2475"], arch:["Vanilla","Marauder","Juggernaut"]},
+];
+
+const NS = "http://www.w3.org/2000/svg";
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const $ = id => document.getElementById(id);
+const mod = (a, n) => ((a % n) + n) % n;
+function el(tag, attrs, parent){
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+// Pick whichever of near-black or white reads better on a flat hex fill.
+function inkFor(hex){
+  const c = [1,3,5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+  const L = .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
+  return (L + .05) / .05 > 1.05 / (L + .05) ? "#141414" : "#ffffff";
+}
+
+// Angles run clockwise from 12 o'clock, where the pointer sits.
+const C = 100, R = 92, HUB = 15;
+const pt = (deg, r) => [C + r * Math.sin(deg * Math.PI / 180), C - r * Math.cos(deg * Math.PI / 180)];
+
+function makeWheel(svg){
+  svg.setAttribute("viewBox", "0 -6 200 206");
+  el("circle", {cx:C, cy:C, r:R + 5, fill:"var(--rim)"}, svg);
+  const rotor = el("g", {}, svg);
+  el("circle", {cx:C, cy:C, r:HUB, fill:"var(--hub)", stroke:"var(--rim)", "stroke-width":3}, svg);
+  el("circle", {cx:C, cy:C, r:4, fill:"var(--rim)"}, svg);
+  const pointer = el("path", {class:"pointer", d:"M91 -4 L109 -4 L100 16 Z", fill:"var(--accent)", stroke:"var(--rim)", "stroke-width":2, "stroke-linejoin":"round"}, svg);
+  const w = {svg, rotor, pointer, rot:0, items:[], busy:false};
+
+  w.set = items => {
+    w.items = items;
+    rotor.replaceChildren();
+    if (!items.length){
+      el("circle", {cx:C, cy:C, r:R, fill:"var(--empty)"}, rotor);
+      const t = el("text", {x:C, y:C - 32, "text-anchor":"middle", "font-size":14, fill:"var(--empty-ink)"}, rotor);
+      t.textContent = "Spin a class first";
+      w.draw();
+      return;
+    }
+    const s = 360 / items.length;
+    items.forEach((it, i) => {
+      const a0 = i * s, a1 = a0 + s, [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R);
+      if (items.length === 1) el("circle", {cx:C, cy:C, r:R, fill:it.fill}, rotor);
+      else el("path", {d:`M${C} ${C} L${x0} ${y0} A${R} ${R} 0 ${s > 180 ? 1 : 0} 1 ${x1} ${y1} Z`,
+        fill:it.fill, stroke:"var(--seam)", "stroke-width":1}, rotor);
+      // Label runs from the rim in toward the hub along the segment's center line.
+      const t = el("text", {x:C + R - 7, y:C, "text-anchor":"end", "dominant-baseline":"central",
+        "font-size":items.length > 6 ? 12.5 : 13.5, fill:it.ink, transform:`rotate(${a0 + s / 2 - 90} ${C} ${C})`}, rotor);
+      t.textContent = it.label;
+    });
+    w.draw();
+    fitLabels(w);
+  };
+  w.draw = () => rotor.setAttribute("transform", `rotate(${w.rot} ${C} ${C})`);
+  w.index = () => w.items.length ? Math.floor(mod(-w.rot, 360) / (360 / w.items.length)) % w.items.length : -1;
+
+  // Spin to item i: a few full turns, landing somewhere inside the segment rather than dead center.
+  w.spinTo = (i, turns, ms, onTick) => new Promise(done => {
+    const s = 360 / w.items.length, start = w.rot;
+    const land = i * s + s * (.15 + Math.random() * .7);
+    const base = start + 360 * turns;
+    const end = base + mod(-land - base, 360);
+    const t0 = performance.now();
+    let last = w.index();
+    w.busy = true;
+    const frame = now => {
+      const p = Math.min(1, (now - t0) / ms);
+      w.rot = start + (end - start) * (1 - (1 - p) ** 4);
+      w.draw();
+      const idx = w.index();
+      if (idx !== last){
+        last = idx;
+        if (!reduceMotion.matches){ pointer.classList.remove("flick"); void pointer.getBBox(); pointer.classList.add("flick"); }
+        onTick && onTick(idx);
+      }
+      if (p < 1) requestAnimationFrame(frame);
+      else { w.rot = mod(w.rot, 360); w.draw(); w.busy = false; done(i); }
+    };
+    requestAnimationFrame(frame);
+  });
+  return w;
+}
+
+// Shrink any label too long to fit between the rim and the hub.
+function fitLabels(w){
+  const room = R - 7 - HUB - 5;
+  for (const t of w.rotor.querySelectorAll("text")){
+    const base = t.dataset.size || (t.dataset.size = t.getAttribute("font-size"));
+    t.setAttribute("font-size", base);
+    const len = t.getComputedTextLength();
+    if (len > room) t.setAttribute("font-size", (base * room / len).toFixed(2));
+  }
+}
+
+const wc = makeWheel($("wClass"));
+const wa = makeWheel($("wArch"));
+wa.set([]);
+
+const state = {cls:-1, arch:-1};
+
+// Which classes are on the wheel, saved by name so reordering CLASSES doesn't scramble it.
+const STORE = "which-class-today:off";
+let off = new Set();
+try { off = new Set(JSON.parse(localStorage.getItem(STORE)) || []); } catch {}
+const onWheel = () => CLASSES.map((k, i) => i).filter(i => !off.has(CLASSES[i].name));
+if (!onWheel().length) off.clear();
+
+function setClassWheel(){
+  wc.set(onWheel().map(i => ({k:i, label:CLASSES[i].name, fill:CLASSES[i].wheel, ink:CLASSES[i].ink})));
+  // Keep the pointer on the class already shown, if it's still on the wheel.
+  const at = wc.items.findIndex(it => it.k === state.cls);
+  if (at >= 0){ wc.rot = -(at + .5) * 360 / wc.items.length; wc.draw(); }
+}
+
+const chips = $("chips");
+CLASSES.forEach(k => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip";
+  b.innerHTML = "<i></i>";
+  b.append(k.name);
+  b.style.setProperty("--sash", k.css || k.wheel);
+  b.onclick = () => toggleClass(k.name);
+  chips.appendChild(b);
+});
+function paintChips(){
+  [...chips.children].forEach((b, i) => b.setAttribute("aria-pressed", String(!off.has(CLASSES[i].name))));
+}
+function toggleClass(name){
+  if (busy) return;
+  const note = $("poolNote");
+  if (!off.has(name) && onWheel().length === 1){ note.textContent = "Keep at least one class on the wheel."; return; }
+  off.has(name) ? off.delete(name) : off.add(name);
+  note.textContent = "";
+  try { localStorage.setItem(STORE, JSON.stringify([...off])); } catch {}
+  // Taking the current class off the wheel clears today's pick.
+  if (state.cls >= 0 && off.has(CLASSES[state.cls].name)) resetPick();
+  paintChips(); setClassWheel(); lock(false);
+}
+function resetPick(){
+  state.cls = state.arch = -1;
+  wa.set([]);
+  res.classList.add("idle");
+  $("kicker").textContent = "Can't decide?";
+  resClass.textContent = "Spin the wheel";
+  archWrap.hidden = true;
+  $("sub").textContent = "";
+}
+const archItems = k => k.arch.map((a, i) => {
+  const fill = k.tones[i % 3 === 0 && i > 0 ? 1 : i % 3];
+  return {label:a, fill, ink:inkFor(fill)};
+});
+
+// Result display
+const res = $("result"), resClass = $("resClass"), resArch = $("resArch"), archWrap = $("archWrap");
+function paint(node, bg, ink){ node.style.setProperty("--sash", bg); node.style.setProperty("--sash-ink", ink); }
+function showClass(i){
+  const k = CLASSES[i];
+  resClass.textContent = k.name;
+  paint(resClass, k.css || k.wheel, k.ink);
+}
+function showArch(i){
+  if (i < 0){ archWrap.hidden = true; return; }
+  const it = wa.items[i];
+  archWrap.hidden = false;
+  resArch.textContent = it.label;
+  paint(resArch, it.fill, it.ink);
+}
+function pop(node){ node.classList.remove("landed"); void node.offsetWidth; node.classList.add("landed"); }
+function settle(){
+  res.classList.remove("idle", "spinning");
+  const k = CLASSES[state.cls];
+  $("kicker").textContent = "Today you play";
+  $("sub").textContent = `Grab your ${k.sash} sash.`;
+  $("announce").textContent = `Today you play ${k.name}${state.arch >= 0 ? ", " + wa.items[state.arch].label : ""}.`;
+}
+
+const rnd = n => Math.floor(Math.random() * n);
+const dur = (ms) => reduceMotion.matches ? 450 : ms;
+const turns = (lo, hi) => reduceMotion.matches ? 1 : lo + rnd(hi - lo + 1);
+let busy = false;
+
+function lock(on){
+  busy = on;
+  res.classList.toggle("spinning", on);
+  $("btnBoth").disabled = on;
+  $("btnClass").disabled = on;
+  $("btnArch").disabled = on || state.cls < 0;
+  $("wArch").setAttribute("aria-disabled", String(on || state.cls < 0));
+  $("wClass").setAttribute("aria-disabled", String(on));
+  for (const b of chips.children) b.disabled = on;
+}
+
+async function spinClass(){
+  res.classList.remove("idle");
+  $("kicker").textContent = "Spinning…";
+  $("sub").textContent = "";
+  state.arch = -1; showArch(-1);
+  const slot = rnd(wc.items.length), pick = wc.items[slot].k;
+  await wc.spinTo(slot, turns(5, 7), dur(3400), idx => showClass(wc.items[idx].k));
+  state.cls = pick;
+  showClass(pick); pop(resClass);
+  wa.set(archItems(CLASSES[pick]));
+}
+
+async function spinArch(){
+  if (state.cls < 0) return;
+  $("kicker").textContent = "Today you play";
+  const pick = rnd(wa.items.length);
+  showArch(wa.index());
+  await wa.spinTo(pick, turns(4, 5), dur(2600), showArch);
+  state.arch = pick;
+  showArch(pick); pop(resArch);
+}
+
+async function run(which){
+  if (busy) return;
+  $("poolNote").textContent = "";
+  lock(true);
+  if (which !== "arch") await spinClass();
+  if (which !== "class") await spinArch();
+  settle();
+  lock(false);
+}
+
+$("btnBoth").onclick = () => run("both");
+$("btnClass").onclick = () => run("class");
+$("btnArch").onclick = () => run("arch");
+for (const [w, which] of [[$("wClass"), "class"], [$("wArch"), "arch"]]){
+  w.addEventListener("click", () => { if (w.getAttribute("aria-disabled") !== "true") run(which); });
+  w.addEventListener("keydown", e => {
+    if ((e.key === "Enter" || e.key === " ") && w.getAttribute("aria-disabled") !== "true"){ e.preventDefault(); run(which); }
+  });
+}
+paintChips();
+setClassWheel();
+lock(false);
+document.fonts && document.fonts.ready.then(() => { fitLabels(wc); fitLabels(wa); });
+</script>
+</body>
+</html>
