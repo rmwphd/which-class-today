@@ -18,7 +18,7 @@ A one-page web app for Amtgarders who can't decide what to play, or who want the
 
 | Class | Sash | Archetypes or playstyles |
 |-------|------|------------|
-| Anti-Paladin | Metallic silver | Vanilla, Corrupter, Infernal |
+| Anti-Paladin | Metallic silver | Vanilla, Corruptor, Infernal |
 | Archer | Orange | Vanilla, Sniper, Artificer, No Bow 🙁 |
 | Assassin | Black | Vanilla, Rogue, Spy |
 | Barbarian | White | Vanilla, Raider, Berserker, Dodgeball Champion |
