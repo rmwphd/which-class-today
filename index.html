@@ -324,6 +324,7 @@ function toggleClass(name){
 function setArchTitle(){
   const caster = state.cls >= 0 && CLASSES[state.cls].caster;
   $("archTitle").textContent = caster ? "Playstyle" : "Archetype";
+  $("btnArch").textContent = caster ? "Spin playstyle" : "Spin archetype";
   $("wArch").setAttribute("aria-label", `${caster ? "Playstyle" : "Archetype"} wheel. Press to spin.`);
 }
 function resetPick(){
