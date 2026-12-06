@@ -7,7 +7,7 @@ A one-page web app for Amtgarders who can't decide what to play, or who want the
 ## What it does
 
 - Spins a wheel of all twelve classes: the eight martial classes and the four casters. Each slice is that class's sash color.
-- Spins an optional second wheel for an archetype. It holds the archetypes for whichever class came up, so it unlocks after your first class spin.
+- Spins an optional second wheel. For a martial class it holds that class's archetypes. For a caster it holds playstyles instead, since casters can mix archetypes. It unlocks after your first class spin.
 - **Spin both** spins the class, then the archetype. **Spin class** and **Spin archetype** each spin one wheel. You can also tap a wheel to spin it.
 - Shows the result in large type above the wheels, on a ribbon in your class's sash color, and reminds you which sash to grab.
 - Re-spinning the class clears the old archetype, since it belonged to the old class.
@@ -16,22 +16,22 @@ A one-page web app for Amtgarders who can't decide what to play, or who want the
 
 ## Classes and archetypes
 
-| Class | Sash | Archetypes |
+| Class | Sash | Archetypes or playstyles |
 |-------|------|------------|
 | Anti-Paladin | Metallic silver | Vanilla, Corrupter, Infernal |
 | Archer | Orange | Vanilla, Sniper, Artificer, No Bow 🙁 |
 | Assassin | Black | Vanilla, Rogue, Spy |
 | Barbarian | White | Vanilla, Raider, Berserker, Dodgeball Champion |
-| Bard | Light blue | Vanilla, Combat Caster, Dervish, Legend |
-| Druid | Brown | Vanilla, Avatar of Nature, Ranger, Summoner |
-| Healer | Red | Vanilla, Necromancer, Priest, Warder |
+| Bard | Light blue | Verbals Bard, Battlebard, Battery Bard |
+| Druid | Brown | Enchanter Druid, Ball Druid, Big-Stick Druid, Plant-Control Druid |
+| Healer | Red | CC Midline Healer, Resbot, Necropriest, Ball-and-Wall Healer |
 | Monk | Gray | Vanilla, Medium, Mystic, Ultimate Frisbee |
 | Paladin | Metallic gold | Vanilla, Guardian, Inquisitor |
 | Scout | Green | Vanilla, Hunter, Apex |
 | Warrior | Purple | Vanilla, Marauder, Juggernaut |
-| Wizard | Yellow | Vanilla, Battlemage, Evoker, Warlock |
+| Wizard | Yellow | Ball Wizard, Verbals Wizard, Stick Wizard, Support Wizard |
 
-Classes, sashes and archetypes follow the Amtgard Rules of Play V8.08. Casters may take more than one archetype in play. For now the archetype wheel offers each caster archetype on its own.
+Classes, sashes and martial archetypes follow the Amtgard Rules of Play V8.08. Caster playstyles describe how you play, not which archetypes you buy.
 
 Every pick on a wheel is equally likely. To add, remove, or rename a class or archetype, edit the `CLASSES` list near the top of the script in `index.html`. The wheels redraw themselves from it.
 
