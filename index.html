@@ -578,11 +578,11 @@ function allowed(r, archs){
 // makes worse less often. Each entry is [which spells, weight]; combos multiply their archetypes' weights.
 const FAVORS = {
   "Combat Caster":    [[r => isEquip(r) && /Weapon|Shield/.test(r[0]), 2]],                // casts with hands full
-  "Dervish":          [[isVerbal, 2.5], [r => !isVerbal(r) && !isArch(r), .6], [isEquip, .5]],  // Verbals double; Equipment costs double
+  "Dervish":          [[isVerbal, 2.5], [r => !isVerbal(r) && !isArch(r), .8], [isEquip, .5]],  // Verbals double; Equipment costs double
   "Legend":           [[r => r[0] === "Extension", 4]],                                    // Extension doubles
   "Avatar of Nature": [[r => isEnch(r) && r[1] <= 4 && r[0] !== "Golem", 2.5]],            // low Enchantments become Self
   "Ranger":           [[isEquip, 3], [isEnch, .5]],                                        // Equipment free; Enchantments double cost
-  "Summoner":         [[isEnch, 3]],                                                       // Enchantments double
+  "Summoner":         [[isEnch, 3], [isEquip, .8]],                                        // Enchantments double; Equipment is a sideline
   "Necromancer":      [[r => r[5] === "Death", 3]],                                        // Death school becomes Charge x3
   "Priest":           [[r => r[0] === "Heal", 3], [r => r[4] === "Meta-Magic", 2]],        // Heal free; Meta-Magic Charge x3
   "Warder":           [[r => r[5] === "Protection", 3]],                                   // Protection doubles
@@ -594,9 +594,11 @@ const FAVORS = {
 
 // Soft budgets: past this many points on matching spells, each further point halves their chance of being picked,
 // so a list spends some there but not much. Verbals give a Dervish double the uses, so every point elsewhere costs it;
-// a few on Equipment, Experienced, songs or other Enchantments is still worth it.
+// a few on Equipment, Experienced, songs or other Enchantments is still worth it. A Summoner's points belong on
+// Enchantments, so one short weapon is fine but more Equipment is rare.
 const SOFT_CAPS = {
   "Dervish": [[r => !isVerbal(r) && !isArch(r), 3]],
+  "Summoner": [[isEquip, 2]],
 };
 
 // Your picks, layered on top of FAVORS: spells people actually play. Each weight multiplies that spell's chance of
@@ -669,12 +671,12 @@ function generate(cls, archs, label){
     if (r[0] === "Experienced") n = Math.min(n, chargeable().length);
     return Math.max(0, n);
   };
-  // How much the soft budgets shrink r's chance, given what's already bought.
-  const budget = r => {
+  // How much the soft budgets shrink the chance of buying n copies of r, given what's already bought.
+  const budget = (r, n = 1) => {
     let f = 1;
     for (const a of archs) for (const [match, cap] of SOFT_CAPS[a] || []) if (match(r)){
       const spent = [...buy].reduce((t, [q, n]) => t + (match(q) ? n * costFor(q, archs) : 0), 0);
-      f *= .5 ** Math.max(0, spent + costFor(r, archs) - cap);
+      f *= .5 ** Math.max(0, spent + n * costFor(r, archs) - cap);
     }
     return f;
   };
@@ -710,7 +712,7 @@ function generate(cls, archs, label){
       if (mayStop && Math.random() * (total + STOP[L] / (1 - STOP[L]) * fresh.length) >= total) break;
       const r = pickWeighted(fresh, ws);
       const ns = Array.from({length: most(r, L)}, (_, i) => i + 1);
-      take(r, pickWeighted(ns, ns.map(COPIES)), L);
+      take(r, pickWeighted(ns, ns.map(n => COPIES(n) * budget(r, n))), L);
     }
   }
   return [...buy].map(([r, number]) => ({name:r[0], level:r[1], number, experienced:charged.has(r)}));
