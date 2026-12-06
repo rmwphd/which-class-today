@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Which Class Today?</title>
-<meta name="description" content="Can't pick an Amtgard class? Spin for one, then spin for an archetype if you dare.">
+<meta name="description" content="Can't pick an Amtgard class? Spin for one, then spin for a playstyle if you dare.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&display=swap">
@@ -74,6 +74,28 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .both{display:block;margin:18px auto 0;font-family:var(--display);font-weight:800;font-size:1.35rem;letter-spacing:.08em;text-transform:uppercase;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:14px 22px;width:100%;max-width:420px;box-shadow:0 2px 0 rgba(0,0,0,.25)}
 .both:not(:disabled):active{transform:translateY(1px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
 
+/* Spell lists for casters */
+.lists{margin:22px auto 0;max-width:620px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.lists .wtitle{justify-content:center}
+.lrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.lrow .spin1{flex:1 1 11rem;max-width:none;width:auto}
+.lrow label{font-family:var(--display);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:.9rem;color:var(--muted)}
+.lrow select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px 10px;min-width:12rem}
+.lstatus{margin:0;text-align:center;color:var(--muted);font-size:.92rem;min-height:1.3em}
+.listcard{border-top:1px solid var(--line);padding-top:10px}
+.listcard h3{margin:0;font-family:var(--display);font-weight:700;font-size:1.3rem;letter-spacing:.01em}
+.listcard .meta{margin:0 0 8px;color:var(--muted);font-size:.88rem}
+.lvl{display:grid;grid-template-columns:3.2em 1fr;gap:8px;padding:5px 0;border-top:1px dashed var(--line);font-size:.95rem}
+.lvl b{font-family:var(--display);font-weight:700;color:var(--muted);letter-spacing:.04em}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.links a{font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.95rem;text-decoration:none;background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:8px 14px}
+.links a.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.save{margin-top:14px;padding:12px 14px;border:1px dashed var(--line);border-radius:10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.save p{margin:0;font-size:.95rem}
+.save a{font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.95rem;text-decoration:none;color:var(--ink);border:1px solid var(--ink);border-radius:8px;padding:7px 14px}
+.save .hint{font-size:.82rem;color:var(--muted)}
+.save .manual{font:inherit;font-size:.8rem;width:100%;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 8px}
+
 /* Class toggles: which classes are on the wheel today */
 .pool{margin:26px auto 0;max-width:620px;border:0;padding:0;text-align:center}
 .pool legend{padding:0;margin:0 auto 4px;font-family:var(--display);font-weight:700;font-size:1.05rem;letter-spacing:.06em;text-transform:uppercase}
@@ -107,7 +129,7 @@ footer p{margin:6px 0}
 <div class="wrap">
   <header>
     <h1>Which Class Today?</h1>
-    <p>For the decision-fatigued and the thrill-seeking. Spin for a class, then an archetype if you dare.</p>
+    <p>For the decision-fatigued and the thrill-seeking. Spin for a class, then a playstyle if you dare.</p>
   </header>
 
   <main>
@@ -128,12 +150,26 @@ footer p{margin:6px 0}
         <button type="button" class="spin1" id="btnClass">Spin class</button>
       </div>
       <div class="wcol">
-        <h2 class="wtitle">Archetype <small>optional</small></h2>
-        <svg class="wheel" id="wArch" role="button" tabindex="0" aria-label="Archetype wheel. Press to spin for an archetype."></svg>
-        <button type="button" class="spin1" id="btnArch">Spin archetype</button>
+        <h2 class="wtitle">Playstyle <small>optional</small></h2>
+        <svg class="wheel" id="wArch" role="button" tabindex="0" aria-label="Playstyle wheel. Press to spin for a playstyle."></svg>
+        <button type="button" class="spin1" id="btnArch">Spin playstyle</button>
       </div>
     </div>
     <button type="button" class="both" id="btnBoth">Spin both</button>
+
+    <section class="lists" id="lists" hidden aria-labelledby="listsTitle">
+      <h2 class="wtitle" id="listsTitle">Spell list <small>for <span id="listsFor"></span></small></h2>
+      <div class="lrow">
+        <label for="archPick">Archetype</label>
+        <select id="archPick"></select>
+      </div>
+      <div class="lrow">
+        <button type="button" class="spin1" id="btnFind">Find a player's list</button>
+        <button type="button" class="spin1" id="btnRoll">Roll a random list</button>
+      </div>
+      <p class="lstatus" id="listStatus" aria-live="polite"></p>
+      <div id="listOut"></div>
+    </section>
 
     <fieldset class="pool">
       <legend>Classes on the wheel</legend>
@@ -144,14 +180,15 @@ footer p{margin:6px 0}
   </main>
 
   <footer>
-    <p>The class wheel starts with all twelve classes: the eight martial classes and the four casters. The archetype wheel holds the archetypes for whichever class is up, so spin a class first. Each class wears its sash color from the Amtgard Rules of Play.</p>
-    <p>Tap a wheel or press its button to spin just that one. Which classes are on the wheel is saved in this browser. Nothing is sent anywhere.</p>
+    <p>The class wheel starts with all twelve classes: the eight martial classes and the four casters. The playstyle wheel holds the playstyles for whichever class is up, mostly its archetypes plus a few for fun, so spin a class first. Each class wears its sash color from the Amtgard Rules of Play.</p>
+    <p>Tap a wheel or press its button to spin just that one. Which classes are on the wheel is saved in this browser.</p>
+    <p>For casters, the spell list panel fetches shared lists from <a href="https://listmancer.com/">Listmancer</a> and checks random lists with it, and builds links for <a href="https://mythronn.github.io/sappyspellbook/">Sappy Spellbook</a>. It only contacts those sites when you press one of its buttons, and sends them only the list being checked.</p>
   </footer>
 </div>
 
 <script>
-// Sash colors are each class's garb requirement (Rules of Play V8.08). Casters (caster:true) may combine archetypes in play;
-// for now their archetype wheel offers each archetype on its own. `wheel` fills the class wheel; `tones` fill the archetype wheel.
+// Sash colors are each class's garb requirement (Rules of Play V8.08). Casters (caster:true) may combine archetypes in play,
+// so their archetype wheels add the combos that work. `wheel` fills the class wheel; `tones` fill the archetype wheel.
 const CLASSES = [
   {name:"Anti-Paladin", sash:"metallic silver", wheel:"url(#g-silver)", css:"linear-gradient(135deg,#f4f6f9,#aab2bc 55%,#e3e7eb)", ink:"#1d2126",
    tones:["#d6dbe1","#f1f3f6","#a9b1ba"], arch:["Vanilla","Corruptor","Infernal"]},
@@ -162,11 +199,11 @@ const CLASSES = [
   {name:"Barbarian", sash:"white", wheel:"#faf8f2", ink:"#1a1a1a",
    tones:["#fbf9f4","#ebe5d6","#d9d1bd"], arch:["Vanilla","Raider","Berserker","Dodgeball Champion"]},
   {name:"Bard", sash:"light blue", wheel:"#8ec5ea", ink:"#0d2233", caster:true,
-   tones:["#8ec5ea","#c3e1f5","#5ea6d6"], arch:["Vanilla","Combat Caster","Dervish","Legend"]},
+   tones:["#8ec5ea","#c3e1f5","#5ea6d6"], arch:["Vanilla","Combat Caster","Dervish","Legend","CC Dervish","CC Legend","Dervish Legend"]},
   {name:"Druid", sash:"brown", wheel:"#7a4f2a", ink:"#ffffff", caster:true,
-   tones:["#7a4f2a","#a87a4f","#553417"], arch:["Vanilla","Avatar of Nature","Ranger","Summoner"]},
+   tones:["#7a4f2a","#a87a4f","#553417"], arch:["Vanilla","Avatar of Nature","Ranger","Summoner","AoN Ranger","AoN Summoner"]},
   {name:"Healer", sash:"red", wheel:"#c3262e", ink:"#ffffff", caster:true,
-   tones:["#c3262e","#e2676c","#8e171d"], arch:["Vanilla","Necromancer","Priest","Warder"]},
+   tones:["#c3262e","#e2676c","#8e171d"], arch:["Vanilla","Necromancer","Priest","Warder","Necro-Priest"]},
   {name:"Monk", sash:"gray", wheel:"#6f7378", ink:"#ffffff",
    tones:["#6f7378","#9a9ea3","#4f5256"], arch:["Vanilla","Medium","Mystic","Ultimate Frisbee"]},
   {name:"Paladin", sash:"metallic gold", wheel:"url(#g-gold)", css:"linear-gradient(135deg,#f7de8a,#c4921f 55%,#f0d27a)", ink:"#2a1c00",
@@ -176,7 +213,7 @@ const CLASSES = [
   {name:"Warrior", sash:"purple", wheel:"#6a3a9e", ink:"#ffffff",
    tones:["#6a3a9e","#9468c6","#4a2475"], arch:["Vanilla","Marauder","Juggernaut"]},
   {name:"Wizard", sash:"yellow", wheel:"#f2cf1d", ink:"#241c00", caster:true,
-   tones:["#f2cf1d","#f8e47a","#c9a800"], arch:["Vanilla","Battlemage","Evoker","Warlock"]},
+   tones:["#f2cf1d","#f8e47a","#c9a800"], arch:["Vanilla","Battlemage","Evoker","Warlock","Battlelock"]},
 ];
 
 const NS = "http://www.w3.org/2000/svg";
@@ -328,9 +365,11 @@ function resetPick(){
   resClass.textContent = "Spin the wheel";
   archWrap.hidden = true;
   $("sub").textContent = "";
+  refreshLists();
 }
-const archItems = k => k.arch.map((a, i) => {
-  const fill = k.tones[i % 3 === 0 && i > 0 ? 1 : i % 3];
+// Cycle three shades; when the count leaves the last slice next to the first in the same shade, shift it.
+const archItems = k => k.arch.map((a, i, all) => {
+  const fill = k.tones[i === all.length - 1 && i > 0 && all.length % 3 === 1 ? 1 : i % 3];
   return {label:a, fill, ink:inkFor(fill)};
 });
 
@@ -356,6 +395,7 @@ function settle(){
   $("kicker").textContent = "Today you play";
   $("sub").textContent = `Grab your ${k.sash} sash.`;
   $("announce").textContent = `Today you play ${k.name}${state.arch >= 0 ? ", " + wa.items[state.arch].label : ""}.`;
+  refreshLists();
 }
 
 const rnd = n => Math.floor(Math.random() * n);
@@ -372,6 +412,8 @@ function lock(on){
   $("wArch").setAttribute("aria-disabled", String(on || state.cls < 0));
   $("wClass").setAttribute("aria-disabled", String(on));
   for (const b of chips.children) b.disabled = on;
+  archPick.disabled = on;
+  $("btnFind").disabled = $("btnRoll").disabled = on || state.arch < 0;
 }
 
 async function spinClass(){
@@ -405,6 +447,364 @@ async function run(which){
   settle();
   lock(false);
 }
+
+// ---- Spell lists for casters: a player's list from Listmancer, or a random legal list opened in Sappy Spellbook.
+// Spell tables come from the Rules of Play V8.08 class pages: [name, level, cost, max (0 = no max), type, school, range, frequency].
+const SPELLS = {
+  Bard:[["Confidence",1,1,0,"Verbal","Sorcery","Other","1/Refresh Charge x5"],["Equipment: Weapon, Short",1,2,2,"Trait","Neutral","-","-"],["Experienced",1,2,2,"Trait","Neutral","-","-"],["Insult",1,1,0,"Verbal","Command","20'","1/Life"],["Release",1,1,0,"Verbal","Sorcery","Touch","1/Life"],["Shove",1,1,0,"Verbal","Sorcery","20'","1/Life"],["Song of Determination",1,1,1,"Enchantment","Protection","Self","Unlimited"],["Empower",2,1,0,"Verbal","Sorcery","Other","2/Refresh"],["Equipment: Armor, 1 Point",2,3,1,"Trait","Neutral","-","-"],["Greater Release",2,1,0,"Verbal","Sorcery","20'","1/Refresh"],["Innate",2,1,4,"Meta-Magic","Neutral","-","1/Refresh"],["Mend",2,1,0,"Verbal","Sorcery","Touch","1/Life"],["Song of Battle",2,1,1,"Enchantment","Protection","Self","Unlimited"],["Song of Visit",2,1,1,"Enchantment","Protection","Self","Unlimited"],["Awe",3,1,0,"Verbal","Command","20'","1/Life"],["Battlefield Triage",3,1,1,"Enchantment","Spirit","Touch","1/Refresh"],["Break Concentration",3,1,4,"Verbal","Command","20'","1/Life"],["Extension",3,1,2,"Meta-Magic","Neutral","-","1/Life"],["Equipment: Shield, Small",3,2,1,"Trait","Neutral","-","-"],["Song of Freedom",3,1,1,"Enchantment","Protection","Self","Unlimited"],["Amplification",4,1,4,"Enchantment","Sorcery","Touch","1/Refresh"],["Equipment: Weapon, Long",4,3,1,"Trait","Neutral","-","-"],["Restoration",4,1,0,"Verbal","Sorcery","Other","1/Refresh"],["Sleight of Mind",4,1,0,"Enchantment","Sorcery","Other","1/Refresh"],["Song of Deflection",4,1,1,"Enchantment","Protection","Self","Unlimited"],["Song of Power",4,1,1,"Enchantment","Protection","Self","Unlimited"],["Suppress Aura",4,1,0,"Verbal","Command","50'","1/Refresh"],["Swift",4,1,2,"Meta-Magic","Neutral","-","1/Life"],["Terror",4,1,0,"Verbal","Death","20'","1/Refresh"],["Agoraphobia",5,1,0,"Verbal","Command","20'","1/Refresh"],["Ambulant",5,1,2,"Meta-Magic","Neutral","-","1/Life"],["Discordia",5,1,1,"Enchantment","Command","Self","1/Refresh"],["Equipment: Shield, Medium",5,3,1,"Trait","Neutral","-","-"],["Heart of the Swarm",5,1,0,"Enchantment","Spirit","Self","1/Refresh"],["Lost",5,1,0,"Verbal","Command","20'","1/Life"],["Song of Survival",5,1,1,"Enchantment","Protection","Self","Unlimited"],["Combat Caster",6,2,1,"Archetype","Neutral","-","-"],["Dervish",6,2,1,"Archetype","Neutral","-","-"],["Equipment: Armor, 1 Point",6,2,1,"Trait","Neutral","-","-"],["Legend",6,1,1,"Archetype","Neutral","-","-"],["Silver Tongue",6,1,0,"Enchantment","Sorcery","Touch","1/Refresh"],["Song of Interference",6,1,1,"Enchantment","Protection","Self","1/Refresh Charge x5"],["Stun",6,1,0,"Verbal","Sorcery","20'","1/Refresh"]],
+  Druid:[["Barkskin",1,1,2,"Enchantment","Protection","Other","1/Refresh Charge x10"],["Entangle",1,1,2,"Magic Ball","Subdual","-","2 Balls / Unlimited"],["Equipment: Weapon, Short",1,2,2,"Trait","Neutral","-","-"],["Experienced",1,2,2,"Trait","Neutral","-","-"],["Harden Armor",1,1,0,"Enchantment","Protection","Other","1/Life"],["Heat Weapon",1,1,0,"Verbal","Flame","20'","1/Life Charge x3"],["Mend",1,1,0,"Verbal","Sorcery","Touch","1/Life"],["Corrosive Mist",2,1,1,"Enchantment","Death","Touch","1/Refresh"],["Equipment: Shield, Small",2,4,1,"Trait","Neutral","-","-"],["Force Bolt",2,1,2,"Magic Ball","Sorcery","-","2 Balls / Unlimited"],["Gift of Earth",2,1,2,"Enchantment","Protection","Other","1/Refresh"],["Heal",2,1,0,"Verbal","Spirit","Touch","1/Life"],["Innate",2,1,4,"Meta-Magic","Neutral","-","1/Refresh"],["Poison",2,1,0,"Enchantment","Death","Other","1/Life"],["Release",2,1,0,"Verbal","Sorcery","Touch","1/Life"],["Stoneform",2,1,0,"Verbal","Protection","Self","1/Refresh Charge x3"],["Attuned",3,1,2,"Enchantment","Sorcery","Other","1/Refresh"],["Bear Strength",3,1,0,"Enchantment","Sorcery","Other","1/Refresh"],["Dispel Magic",3,1,0,"Verbal","Sorcery","20'","1/Refresh"],["Extension",3,1,2,"Meta-Magic","Neutral","-","1/Life"],["Gift of Fire",3,1,2,"Enchantment","Flame","Other","1/Refresh"],["Greater Mend",3,1,0,"Verbal","Sorcery","Touch","1/Refresh"],["Icy Blast",3,1,2,"Verbal","Sorcery","20'","1/Life"],["Regeneration",3,1,0,"Enchantment","Spirit","Other","1/Refresh"],["Stoneskin",3,1,2,"Enchantment","Protection","Other","1/Refresh"],["Equipment: Weapon, Long",4,4,1,"Trait","Neutral","-","-"],["Flame Blade",4,2,2,"Enchantment","Flame","Other","1/Refresh"],["Gift of Water",4,1,2,"Enchantment","Sorcery","Other","1/Refresh"],["Golem",4,1,0,"Enchantment","Sorcery","Other","1/Refresh"],["Iceball",4,1,2,"Magic Ball","Subdual","-","1 Ball / Unlimited"],["Lycanthropy",4,1,2,"Enchantment","Death","Other","1/Refresh"],["Swift",4,1,2,"Meta-Magic","Neutral","-","1/Life"],["Teleport",4,1,2,"Verbal","Sorcery","Touch","1/Life"],["Ambulant",5,1,2,"Meta-Magic","Neutral","-","1/Life"],["Equipment: Weapon, Great",5,5,1,"Trait","Neutral","-","-"],["Essence Graft",5,1,0,"Enchantment","Sorcery","Other","1/Refresh"],["Gift of Air",5,1,2,"Enchantment","Protection","Other","1/Refresh"],["Heart of the Swarm",5,1,2,"Enchantment","Spirit","Self","1/Refresh"],["Ironskin",5,1,2,"Enchantment","Protection","Other","1/Refresh"],["Poison Glands",5,1,2,"Enchantment","Death","Other","1/Refresh"],["Resurrect",5,2,0,"Verbal","Spirit","Other","1/Refresh"],["Troll Blood",5,1,2,"Enchantment","Protection","Other","1/Refresh"],["Avatar of Nature",6,2,1,"Archetype","Neutral","-","-"],["Call Lightning",6,1,0,"Verbal","Flame","20'","1/Refresh"],["Naturalize Magic",6,1,2,"Enchantment","Sorcery","Self","1/Refresh"],["Ranger",6,2,1,"Archetype","Neutral","-","-"],["Snaring Vines",6,1,1,"Enchantment","Command","Self","1/Refresh"],["Summoner",6,2,1,"Archetype","Neutral","-","-"],["Toxic Blades",6,1,0,"Enchantment","Death","Other","1/Refresh"],["Word of Mending",6,1,0,"Verbal","Sorcery","Touch","1/Refresh"]],
+  Healer:[["Banish",1,1,0,"Verbal","Spirit","20'","1/Life"],["Blessing Against Wounds",1,1,0,"Enchantment","Protection","Other","1/Life"],["Equipment: Shield, Small",1,2,1,"Trait","Neutral","-","-"],["Equipment: Weapon, Short",1,3,2,"Trait","Neutral","-","-"],["Experienced",1,2,2,"Trait","Neutral","-","-"],["Harden",1,1,0,"Enchantment","Protection","Other","1/Refresh"],["Heal",1,1,1,"Verbal","Spirit","Touch","Unlimited"],["Release",1,1,0,"Verbal","Sorcery","Touch","2/Life Charge x3"],["Adaptive Blessing",2,1,0,"Enchantment","Protection","Other","1/Life"],["Entangle",2,1,4,"Magic Ball","Subdual","-","2 Balls / Unlimited"],["Equipment: Weapon, Hinged",2,3,1,"Trait","Neutral","-","-"],["Greater Release",2,1,0,"Verbal","Sorcery","20'","1/Refresh"],["Hold Person",2,1,0,"Verbal","Command","20'","1/Life Charge x3"],["Innate",2,2,2,"Meta-Magic","Neutral","-","1/Life"],["Sever Spirit",2,1,0,"Verbal","Spirit","20'","1/Life Charge x3"],["Shove",2,1,0,"Verbal","Sorcery","20'","1/Life"],["Summon Dead",2,1,0,"Verbal","Spirit","50'","1/Life Charge x3"],["Adaptive Protection",3,1,0,"Enchantment","Protection","Other","1/Refresh"],["Astral Intervention",3,1,0,"Verbal","Command","20'","1/Life Charge x3"],["Equipment: Shield, Medium",3,2,1,"Trait","Neutral","-","-"],["Extension",3,1,2,"Meta-Magic","Neutral","-","1/Life"],["Greater Harden",3,1,0,"Enchantment","Protection","Other","1/Refresh"],["Iceball",3,1,3,"Magic Ball","Subdual","-","1 Ball / Unlimited"],["Mend",3,1,0,"Verbal","Sorcery","Touch","1/Life"],["Raise Dead",3,1,0,"Verbal","Death","Other","1/Life"],["Resurrect",3,1,0,"Verbal","Spirit","Other","1/Refresh Charge x5"],["Blessing Against Harm",4,1,2,"Enchantment","Protection","Other","1/Life"],["Circle of Protection",4,1,1,"Verbal","Protection","Touch","1/Refresh Charge x10"],["Dispel Magic",4,1,0,"Verbal","Sorcery","20'","1/Refresh"],["Greater Heal",4,1,0,"Verbal","Spirit","Touch","1/Life"],["Imbue",4,1,2,"Enchantment","Protection","Other","2/Refresh"],["Protection from Projectiles",4,1,0,"Enchantment","Protection","Other","1/Refresh"],["Swift",4,1,2,"Meta-Magic","Neutral","-","1/Life"],["Teleport",4,1,2,"Verbal","Sorcery","Touch","1/Life"],["Abeyance",5,1,2,"Magic Ball","Subdual","-","1 Ball / Unlimited"],["Ambulant",5,1,0,"Meta-Magic","Neutral","-","1/Refresh"],["Blessed Aura",5,1,2,"Enchantment","Protection","Other","1/Life"],["Enlightened Soul",5,1,0,"Enchantment","Protection","Other","1/Refresh"],["Greater Resurrect",5,1,0,"Verbal","Spirit","Other","1/Refresh"],["Steal Life Essence",5,1,2,"Verbal","Death","Touch","1/Life"],["Undead Minion",5,2,0,"Enchantment","Death","Other","1/Refresh"],["Ancestral Armor",6,1,0,"Enchantment","Protection","Other","1/Refresh"],["Mass Healing",6,1,1,"Enchantment","Spirit","Self","1/Refresh"],["Necromancer",6,2,1,"Archetype","Neutral","-","-"],["Persistent",6,1,0,"Meta-Magic","Neutral","-","1/Life"],["Phoenix Tears",6,1,0,"Enchantment","Spirit","Other","1/Refresh"],["Priest",6,1,1,"Archetype","Neutral","-","-"],["Protection from Magic",6,1,0,"Enchantment","Protection","Other","1/Refresh"],["Stun",6,1,4,"Verbal","Sorcery","20'","1/Refresh"],["Warder",6,2,1,"Archetype","Neutral","-","-"]],
+  Wizard:[["Banish",1,1,0,"Verbal","Spirit","20'","1/Life"],["Equipment: Weapon, Short",1,2,1,"Trait","Neutral","-","-"],["Experienced",1,2,2,"Trait","Neutral","-","-"],["Force Barrier",1,1,0,"Verbal","Sorcery","Self","1/Life"],["Force Bolt",1,1,8,"Magic Ball","Sorcery","-","3 Balls / Unlimited"],["Heat Weapon",1,1,0,"Verbal","Flame","20'","1/Life"],["Mend",1,1,0,"Verbal","Sorcery","Touch","1/Life"],["Shove",1,1,0,"Verbal","Sorcery","20'","1/Life Charge x3"],["Astral Intervention",2,1,0,"Verbal","Command","20'","1/Life"],["Break Concentration",2,1,0,"Verbal","Command","20'","1/Life"],["Entangle",2,1,3,"Magic Ball","Subdual","-","2 Balls / Unlimited"],["Innate",2,1,0,"Meta-Magic","Neutral","-","1/Refresh"],["Planar Grounding",2,1,0,"Verbal","Sorcery","20'","1/Refresh"],["Release",2,1,0,"Verbal","Sorcery","Touch","1/Life"],["Suppression Bolt",2,1,3,"Magic Ball","Subdual","-","1 Ball / Unlimited"],["Teleport",2,1,2,"Verbal","Sorcery","Touch","1/Life"],["Dispel Magic",3,1,0,"Verbal","Sorcery","20'","1/Refresh Charge x3"],["Dragged Below",3,1,0,"Verbal","Death","20'","1/Refresh"],["Extension",3,1,2,"Meta-Magic","Neutral","-","1/Life"],["Greater Mend",3,1,0,"Verbal","Sorcery","Touch","1/Refresh"],["Hold Person",3,1,0,"Verbal","Command","20'","1/Life"],["Iceball",3,1,3,"Magic Ball","Subdual","-","1 Ball / Unlimited"],["Lightning Bolt",3,1,4,"Magic Ball","Flame","-","1 Ball / Unlimited"],["Ravage",3,1,0,"Verbal","Death","20'","2/Life"],["Shatter Weapon",3,1,0,"Verbal","Sorcery","20'","1/Refresh"],["Throw",3,1,0,"Verbal","Sorcery","20'","1/Refresh"],["Destroy Armor",4,1,0,"Verbal","Death","20'","2/Refresh"],["Dimensional Rift",4,1,0,"Verbal","Sorcery","20'","1/Refresh"],["Fireball",4,1,4,"Magic Ball","Flame","-","1 Ball / Unlimited"],["Icy Blast",4,1,4,"Verbal","Sorcery","20'","1/Refresh"],["Shatter",4,1,4,"Verbal","Sorcery","20'","1/Refresh"],["Suppress Aura",4,1,0,"Verbal","Command","50'","1/Refresh"],["Swift",4,1,2,"Meta-Magic","Neutral","-","1/Life"],["Vampirism",4,1,0,"Enchantment","Death","Other","1/Refresh"],["Wounding",4,1,0,"Verbal","Death","20'","1/Refresh Charge x3"],["Ambulant",5,1,2,"Meta-Magic","Neutral","-","1/Life"],["Blessing Against Harm",5,1,2,"Enchantment","Protection","Self","1/Refresh"],["Contagion",5,1,0,"Enchantment","Death","Other","1/Refresh"],["Equipment: Weapon, Long",5,4,1,"Trait","Neutral","-","-"],["Phase Bolt",5,1,4,"Magic Ball","Sorcery","-","1 Ball / Unlimited"],["Pyrotechnics",5,1,2,"Verbal","Flame","50'","1/Refresh"],["Steal Life Essence",5,1,2,"Verbal","Death","Touch","1/Life"],["Void Touched",5,1,2,"Enchantment","Sorcery","Other","1/Refresh"],["Battlemage",6,2,1,"Archetype","Neutral","-","-"],["Elemental Barrage",6,1,2,"Verbal","Sorcery","Self","1/Refresh"],["Evoker",6,2,1,"Archetype","Neutral","-","-"],["Finger of Death",6,1,0,"Verbal","Death","20'","1/Refresh"],["Persistent",6,2,0,"Meta-Magic","Neutral","-","1/Refresh"],["Protection from Magic",6,1,0,"Enchantment","Protection","Other","1/Refresh"],["Sphere of Annihilation",6,2,1,"Magic Ball","Sorcery","-","1 Ball / Unlimited"],["Warlock",6,2,1,"Archetype","Neutral","-","-"],["Word of Mending",6,1,0,"Verbal","Sorcery","Touch","1/Refresh"]]
+};
+// Combo slices on the archetype wheel, by the archetypes they buy. Vanilla buys none; any other label is one archetype.
+const COMBOS = {
+  "CC Dervish":["Combat Caster","Dervish"], "CC Legend":["Combat Caster","Legend"], "Dervish Legend":["Dervish","Legend"],
+  "AoN Ranger":["Avatar of Nature","Ranger"], "AoN Summoner":["Avatar of Nature","Summoner"],
+  "Necro-Priest":["Necromancer","Priest"], "Battlelock":["Battlemage","Warlock"],
+};
+const archNames = label => label === "Vanilla" ? [] : COMBOS[label] || [label];
+const LM = "https://listmancer.com/api/v1";
+const SAPPY = "https://mythronn.github.io/sappyspellbook/";
+const archPick = $("archPick"), listOut = $("listOut");
+const lmCache = {}, sappyCache = {};
+let listReq = 0;  // bumped whenever the pick changes, so a slow reply for an old pick is dropped
+const status = msg => { $("listStatus").textContent = msg; };
+
+function refreshLists(){
+  listReq++;
+  const k = CLASSES[state.cls];
+  $("lists").hidden = !(k && k.caster);
+  listOut.replaceChildren(); status("");
+  if (!k || !k.caster) return;
+  $("listsFor").textContent = k.name;
+  archPick.replaceChildren(new Option("Spin or pick one…", ""), ...wa.items.map((it, i) => new Option(it.label, i)));
+  archPick.options[0].disabled = true;
+  archPick.value = state.arch >= 0 ? String(state.arch) : "";
+}
+// Picking an archetype by hand turns the wheel to it, as if it had landed there.
+archPick.onchange = () => {
+  if (busy || archPick.value === "") return;
+  const i = +archPick.value;
+  state.arch = i;
+  wa.rot = -(i + .5) * 360 / wa.items.length; wa.draw();
+  showArch(i); pop(resArch);
+  settle(); lock(false);
+};
+
+function renderList({title, meta, purchases, links, save}){
+  const card = document.createElement("div");
+  card.className = "listcard";
+  const h = document.createElement("h3"); h.textContent = title;
+  const m = document.createElement("p"); m.className = "meta"; m.textContent = meta;
+  card.append(h, m);
+  for (let L = 6; L >= 1; L--){
+    const here = purchases.filter(p => p.level === L);
+    if (!here.length) continue;
+    const row = document.createElement("div"); row.className = "lvl";
+    const b = document.createElement("b"); b.textContent = "Lvl " + L;
+    const s = document.createElement("span");
+    s.textContent = here.map(p => p.name + (p.number > 1 ? " ×" + p.number : "") + (p.experienced ? " (Exp.)" : "")).join(", ");
+    row.append(b, s); card.append(row);
+  }
+  const nav = document.createElement("div"); nav.className = "links";
+  links.forEach(([text, href], i) => {
+    if (!href || !(href.startsWith(SAPPY) || href.startsWith("https://listmancer.com/"))) return;
+    const a = document.createElement("a");
+    a.href = href; a.target = "_blank"; a.rel = "noopener"; a.textContent = text;
+    if (i) a.className = "alt";
+    nav.append(a);
+  });
+  card.append(nav);
+  // A rolled list can go to Listmancer's share page, where the player logs in and saves it. Listmancer takes a pasted
+  // Sappy link there, so the button copies it; the link also carries it as ?sappy= and ?name= for when the page
+  // learns to fill itself in. If the clipboard is blocked, the Sappy link shows in a box to copy by hand.
+  if (save){
+    const box = document.createElement("div"); box.className = "save";
+    const p = document.createElement("p"); p.textContent = "Rolled something really good? Save it to Listmancer so everyone can use it!";
+    const a = document.createElement("a");
+    a.href = `https://listmancer.com/upload?sappy=${encodeURIComponent(save.sappy)}&name=${encodeURIComponent(save.name)}`;
+    a.target = "_blank"; a.rel = "noopener"; a.textContent = "Copy it and open Listmancer";
+    const hint = document.createElement("p"); hint.className = "hint";
+    hint.textContent = "Then paste it into the box on Listmancer's Share a list page and press Check the list.";
+    const manual = document.createElement("input");
+    manual.type = "text"; manual.readOnly = true; manual.value = save.sappy; manual.hidden = true;
+    manual.className = "manual"; manual.setAttribute("aria-label", "Sappy Spellbook link for this list");
+    manual.addEventListener("focus", () => manual.select());
+    const blocked = () => {
+      manual.hidden = false;
+      hint.textContent = "Couldn't copy it for you. Copy this link, then paste it into the box on Listmancer's Share a list page.";
+    };
+    a.addEventListener("click", () => {
+      if (!navigator.clipboard) return blocked();
+      navigator.clipboard.writeText(save.sappy).then(
+        () => { hint.textContent = "Copied! Paste it into the box on Listmancer's Share a list page and press Check the list."; },
+        blocked);
+    });
+    box.append(p, a, hint, manual);
+    card.append(box);
+  }
+  listOut.replaceChildren(card);
+}
+
+const current = () => {
+  const k = CLASSES[state.cls], label = wa.items[state.arch].label;
+  return {k, label, archs:archNames(label)};
+};
+// The archetypes a list buys, as a sorted key: purchases are where Listmancer records them.
+const archKey = (cls, names) => {
+  const all = new Set(SPELLS[cls].filter(isArch).map(r => r[0]));
+  return names.filter(n => all.has(n)).sort().join("+");
+};
+
+async function findPlayerList(){
+  const req = ++listReq, {k, label, archs} = current();
+  listOut.replaceChildren(); status("Looking on Listmancer…");
+  try {
+    if (!lmCache[k.name]){
+      const r = await fetch(`${LM}/lists?class=${encodeURIComponent(k.name)}&per=100&exports=1&sort=rated`);
+      const d = await r.json();
+      if (!d.ok) throw new Error(d.error);
+      lmCache[k.name] = d.lists;
+    }
+  } catch { if (req === listReq) status("Couldn't reach Listmancer. Try again, or roll a random list."); return; }
+  if (req !== listReq) return;
+  const want = archKey(k.name, archs);
+  // Skip shared lists that break their archetype's limits: lists published before Listmancer enforced them can.
+  const obeys = l => l.list.purchases.every(p => {
+    const r = SPELLS[k.name].find(r => r[0] === p.name && r[1] === p.level);
+    return !r || allowed(r, archs);
+  });
+  const hits = lmCache[k.name].filter(l => !l.outdated && l.list && archKey(k.name, l.list.purchases.map(p => p.name)) === want && obeys(l));
+  if (!hits.length){ status(`No one has shared a ${label} ${k.name} list on Listmancer yet. Roll a random one instead?`); return; }
+  const l = hits[rnd(hits.length)];
+  status(hits.length === 1 ? "The only match on Listmancer:" : `One of ${hits.length} matches on Listmancer:`);
+  renderList({title:l.name, meta:`Level ${l.level} · shared by ${(l.owner && l.owner.persona) || "a player"} on Listmancer`,
+    purchases:l.list.purchases, links:[["Open in Sappy Spellbook", l.sappy], ["View on Listmancer", l.url]]});
+}
+
+// What an archetype does to a spell's cost and which spells it bans, from each archetype's Effect and Limitations.
+const isArch = r => r[4] === "Archetype";
+const isEquip = r => r[0].startsWith("Equipment");
+const isVerbal = r => r[4] === "Verbal", isBall = r => r[4] === "Magic Ball", isEnch = r => r[4] === "Enchantment";
+const ranged = r => isVerbal(r) && (r[6] === "20'" || r[6] === "50'");
+function costFor(r, archs){
+  const has = a => archs.includes(a);
+  let c = r[2];
+  if (isEquip(r)) c = has("Ranger") ? 0 : has("Dervish") ? c * 2 : c;   // Ranger: free; Dervish: doubled
+  if (isEnch(r) && has("Ranger")) c *= 2;                               // Ranger: Enchantments doubled
+  if (r[0] === "Heal" && has("Priest")) c = 0;                          // Priest: Heal is free
+  return c;
+}
+function allowed(r, archs){
+  const has = a => archs.includes(a);
+  if (has("Legend") && r[0] === "Swift") return false;
+  if (has("Summoner") && (ranged(r) || (isEquip(r) && r[1] > 2))) return false;
+  if (has("Necromancer") && r[5] === "Protection") return false;
+  if (has("Warder") && ["Death", "Command", "Subdual"].includes(r[5])) return false;
+  if (has("Battlemage") && (isEnch(r) || isBall(r))) return false;
+  if (has("Evoker") && ranged(r)) return false;
+  if (has("Warlock") && (isVerbal(r) || isBall(r)) && !["Death", "Flame"].includes(r[5])) return false;
+  return true;
+}
+
+// What each archetype is built around, from its Effect: spells it improves get picked more often, and spells it
+// makes worse less often. Each entry is [which spells, weight]; combos multiply their archetypes' weights.
+const FAVORS = {
+  "Combat Caster":    [[r => isEquip(r) && /Weapon|Shield/.test(r[0]), 2]],                // casts with hands full
+  "Dervish":          [[isVerbal, 2.5], [r => !isVerbal(r) && !isArch(r), .8], [isEquip, .5]],  // Verbals double; Equipment costs double
+  "Legend":           [[r => r[0] === "Extension", 4]],                                    // Extension doubles
+  "Avatar of Nature": [[r => isEnch(r) && r[1] <= 4 && r[0] !== "Golem", 2.5]],            // low Enchantments become Self
+  "Ranger":           [[isEquip, 3], [isEnch, .5]],                                        // Equipment free; Enchantments double cost
+  "Summoner":         [[isEnch, 3], [isEquip, .8]],                                        // Enchantments double; Equipment is a sideline
+  "Necromancer":      [[r => r[5] === "Death", 3]],                                        // Death school becomes Charge x3
+  "Priest":           [[r => r[0] === "Heal", 3], [r => r[4] === "Meta-Magic", 2]],        // Heal free; Meta-Magic Charge x3
+  "Warder":           [[r => r[5] === "Protection", 3]],                                   // Protection doubles
+  "Battlemage":       [[r => r[0] === "Ambulant", 4],                                      // Ambulant unlimited
+                       [r => ["Persistent", "Elemental Barrage"].includes(r[0]), 0]],    // useless with no Enchantments or Magic Balls
+  "Evoker":           [[r => r[0] === "Elemental Barrage", 12]],                           // Elemental Barrage Charge x10
+  "Warlock":          [[r => (isVerbal(r) || isBall(r)) && ["Death", "Flame"].includes(r[5]), 3]],  // Death and Flame double
+};
+
+// Soft budgets: past this many points on matching spells, each further point halves their chance of being picked,
+// so a list spends some there but not much. Verbals give a Dervish double the uses, so every point elsewhere costs it;
+// a few on Equipment, Experienced, songs or other Enchantments is still worth it. A Summoner's points belong on
+// Enchantments, so one short weapon is fine but more Equipment is rare.
+const SOFT_CAPS = {
+  "Dervish": [[r => !isVerbal(r) && !isArch(r), 3]],
+  "Summoner": [[isEquip, 2]],
+};
+
+// Your picks, layered on top of FAVORS: spells people actually play. Each weight multiplies that spell's chance of
+// being picked: 5 is five times as likely, .5 half as likely, 0 never. Key a block by class to cover every list of
+// that class, by archetype ("Warlock") to cover that archetype alone or in a combo, or by combo label ("Battlelock")
+// for that combo only. Spell names match the Rules of Play exactly; add "@level" to target one row of a spell listed
+// at two levels, like "Equipment: Armor, 1 Point@6".
+const PICKS = {
+  // Innate is per life for Healers, so most Healer lists take it; other casters only sometimes.
+  Healer: {"Innate": 8},
+  Bard: {"Innate": .3}, Druid: {"Innate": .3}, Wizard: {"Innate": .3},
+};
+// Baseline weights before FAVORS and PICKS, tuned so random lists look like lists shared on Listmancer.
+const BASE = {"Experienced": 1.6};
+
+// Catch typos in PICKS: an unknown name would otherwise just do nothing.
+for (const [key, picks] of Object.entries(PICKS)){
+  const known = SPELLS[key] ? [key] : Object.keys(SPELLS).filter(c => SPELLS[c].some(r => r[0] === key || archNames(key).includes(r[0])));
+  if (!known.length) console.warn(`PICKS: "${key}" isn't a caster class, archetype or combo`);
+  for (const spell of Object.keys(picks))
+    if (!known.some(c => SPELLS[c].some(r => r[0] === spell || r[0] + "@" + r[1] === spell))) console.warn(`PICKS: no spell "${spell}" for ${key}`);
+}
+
+// How many copies to buy when a spell is picked: two is likeliest, then one or four, then three, then five or more.
+const COPIES = n => ({1: 3, 2: 5, 3: 2, 4: 3})[n] ?? 1;
+const NO_MAX = 6;  // most copies of a spell that has no max
+// Chance at each pick to stop buying at this level and roll the rest down. Real lists spend lightly at levels 6 to 4
+// and catch up at 3, 2 and 1: over half spend 8 or more points at level 1.
+const STOP = {6: .4, 5: .25, 4: .35, 3: .3, 2: .35};
+
+function weightFor(r, cls, label, archs){
+  let w = BASE[r[0]] ?? 1;
+  for (const a of archs) for (const [match, f] of FAVORS[a] || []) if (match(r)) w *= f;
+  for (const key of [cls, ...archs, ...(archNames(label).length > 1 ? [label] : [])]){
+    const picks = PICKS[key] || {};
+    const f = picks[r[0] + "@" + r[1]] ?? picks[r[0]];
+    if (f !== undefined) w *= f;
+  }
+  return w;
+}
+const pickWeighted = (items, ws) => {
+  let x = Math.random() * ws.reduce((a, b) => a + b, 0), i = 0;
+  while (i < items.length - 1 && x >= ws[i]) x -= ws[i++];
+  return items[i];
+};
+
+// A random level 6 list with Look the Part. Each level gives 5 points (6 at level 6), and unused points roll down:
+// higher-level points can pay for lower-level spells, never the reverse. Buy the archetypes, then work down from
+// level 6: pick a spell by weight, buy a few copies of it, and now and then stop to roll the rest down.
+function generate(cls, archs, label){
+  // Keyed by row, not name: Bard can buy "Equipment: Armor, 1 Point" once at level 2 and again at level 6.
+  const rows = SPELLS[cls], buy = new Map(), charged = new Set();
+  const left = [0, 5, 5, 5, 5, 5, 6];  // level 6 gets Look the Part's extra point: 31 in all
+  const unspent = () => left.reduce((a, b) => a + b, 0);
+  // Spend this level's own points first, then rolled-down points from the levels above.
+  const room = L => left.slice(L).reduce((a, b) => a + b, 0);
+  const pay = (L, cost) => {
+    for (let b = L; b <= 6 && cost > 0; b++){ const take = Math.min(left[b], cost); left[b] -= take; cost -= take; }
+  };
+  // Experienced makes one bought per-life or per-refresh Verbal of 4th level or lower chargeable; each copy covers a
+  // different Verbal. One that's already chargeable can't take it: a Charge in its frequency, or a Death spell
+  // under Necromancer, which makes those Charge x3. Sappy Spellbook drops any pick that breaks this.
+  const chargeable = () => [...buy.keys()].filter(r => isVerbal(r) && r[1] <= 4 && /\/(Life|Refresh)/.test(r[7])
+    && !/Charge/.test(r[7]) && !(archs.includes("Necromancer") && r[5] === "Death") && !charged.has(r));
+  // Copies of r still allowed: its max (or NO_MAX), what's affordable from level L, and for Experienced, open Verbals.
+  const most = (r, L) => {
+    const c = costFor(r, archs);
+    let n = (r[3] || NO_MAX) - (buy.get(r) || 0);
+    if (c > 0) n = Math.min(n, Math.floor(room(L) / c));
+    if (r[0] === "Experienced") n = Math.min(n, chargeable().length);
+    return Math.max(0, n);
+  };
+  // How much the soft budgets shrink the chance of buying n copies of r, given what's already bought.
+  const budget = (r, n = 1) => {
+    let f = 1;
+    for (const a of archs) for (const [match, cap] of SOFT_CAPS[a] || []) if (match(r)){
+      const spent = [...buy].reduce((t, [q, n]) => t + (match(q) ? n * costFor(q, archs) : 0), 0);
+      f *= .5 ** Math.max(0, spent + n * costFor(r, archs) - cap);
+    }
+    return f;
+  };
+  const take = (r, n, L) => {
+    pay(L, n * costFor(r, archs));
+    buy.set(r, (buy.get(r) || 0) + n);
+    if (r[0] === "Experienced") for (let i = 0; i < n; i++){ const v = chargeable(); charged.add(v[rnd(v.length)]); }
+  };
+
+  for (const a of archs){ const r = rows.find(r => r[0] === a); buy.set(r, 1); pay(6, r[2]); }
+  for (let L = 6; L >= 1; L--){
+    // A weight of 0 (Persistent for a Battlemage, or a pick set to 0) means never.
+    const opts = rows.filter(r => r[1] === L && !isArch(r) && allowed(r, archs) && weightFor(r, cls, label, archs) > 0);
+    for (;;){
+      // Stop only when the levels below can still spend every unspent point, their own and any rolled down, on spells
+      // worth having (weight .5 or more); otherwise points would go to waste or to filler like a Warlock's Innate.
+      const below = rows.filter(q => q[1] < L && !isArch(q) && allowed(q, archs) && weightFor(q, cls, label, archs) >= .5)
+        .reduce((t, q) => t + costFor(q, archs) * Math.min((q[3] || NO_MAX) - (buy.get(q) || 0), q[0] === "Experienced" ? chargeable().length : 99), 0);
+      const mayStop = L > 1 && below >= unspent();
+      const fresh = opts.filter(r => !buy.has(r) && most(r, L) > 0);
+      if (!fresh.length){
+        // Nothing new to buy here. Roll down if the levels below can use the points, or else top up a spell
+        // already bought, one copy at a time.
+        if (mayStop) break;
+        const more = opts.filter(r => buy.has(r) && most(r, L) > 0);
+        if (!more.length) break;
+        take(pickWeighted(more, more.map(r => weightFor(r, cls, label, archs) * budget(r))), 1, L);
+        continue;
+      }
+      // Stopping competes with the open spells by weight: with ordinary spells it happens STOP[L] of the time, more
+      // often when only weak picks are left (Innate is a Warlock's only 2nd-level option) and less with favorites open.
+      const ws = fresh.map(r => weightFor(r, cls, label, archs) * budget(r)), total = ws.reduce((a, b) => a + b, 0);
+      if (mayStop && Math.random() * (total + STOP[L] / (1 - STOP[L]) * fresh.length) >= total) break;
+      const r = pickWeighted(fresh, ws);
+      const ns = Array.from({length: most(r, L)}, (_, i) => i + 1);
+      take(r, pickWeighted(ns, ns.map(n => COPIES(n) * budget(r, n))), L);
+    }
+  }
+  return [...buy].map(([r, number]) => ({name:r[0], level:r[1], number, experienced:charged.has(r)}));
+}
+
+async function rollList(){
+  const req = ++listReq, {k, label, archs} = current();
+  listOut.replaceChildren(); status("Rolling a random list…");
+  let list = null, checked = true, why = "";
+  for (let tries = 0; tries < 12 && !list; tries++){
+    const purchases = generate(k.name, archs, label);
+    try {
+      const r = await fetch(`${LM}/validate`, {method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({list:{name:"Random", class:k.name, level:6, ltp:true, nuntius:false, martial:false, purchases}})});
+      const d = await r.json();
+      if (d.ok) list = purchases; else why = d.error || "";
+    } catch { list = purchases; checked = false; }
+  }
+  if (req !== listReq) return;
+  if (!list){ status("Couldn't roll a legal list this time. " + why); return; }
+  const title = `Random ${label} ${k.name}`;
+  const link = await sappyLink(k.name, list, title, true).catch(() => null);
+  if (req !== listReq) return;
+  status(checked ? "Listmancer checked this list against the current rules." : "Couldn't reach Listmancer to check this list, so double-check it before you play it.");
+  renderList({title, meta:"Level 6 with Look the Part (31 points) · rolled just now", purchases:list,
+    links:[["Open in Sappy Spellbook", link]], save:link && {sappy:link, name:title}});
+}
+
+// Sappy Spellbook share links hold one base-32 digit per spell, in the order of the site's own `abilities` list,
+// with runs of zeros written @n@. Read that order from its script and match spells by level and the words in their names.
+const norm = s => s.toLowerCase().replace("equipment", "").split(/[^a-z0-9]+/).filter(Boolean).sort().join(" ");
+function parseSappy(js){
+  const names = {};
+  for (const m of js.matchAll(/const\s+(\w+)\s*=\s*\{([^{}]*?)name:\s*"([^"]+)"/g)){
+    const lv = m[2].match(/level:\s*(\d+)/);
+    names[m[1]] = norm(m[3]) + "@" + (lv ? lv[1] : "");
+  }
+  const arr = js.match(/const\s+abilities\s*=\s*\[([\s\S]*?)\]/);
+  if (!arr) throw new Error("no ability list");
+  const ids = arr[1].replace(/\/\/[^\n]*/g, "").split(",").map(s => s.trim()).filter(Boolean);
+  if (ids.some(id => !names[id])) throw new Error("unknown ability");
+  return ids.map(id => names[id]);
+}
+async function sappyLink(cls, purchases, title, ltp = false){
+  const page = SAPPY + cls.toLowerCase() + "/";
+  sappyCache[cls] = sappyCache[cls] || fetch(page + "script.js").then(r => r.ok ? r.text() : Promise.reject()).then(parseSappy);
+  const order = await sappyCache[cls], counts = order.map(() => 0);
+  for (const p of purchases){
+    const i = order.indexOf(norm(p.name) + "@" + p.level);
+    if (i < 0 || p.number > 31) return null;
+    counts[i] = p.number;
+  }
+  const exp = purchases.filter(p => p.experienced).map(p => p.name.replace(/ /g, "_"));
+  const digits = counts.map(n => n.toString(32)).join("").replace(/0+/g, z => `@${z.length}@`);
+  return `${page}#${digits}-${exp[0] || ""}-${exp[1] || ""}-${title.replace(/[^A-Za-z0-9]+/g, "_")}-${ltp ? "ltp" : "no"}`;
+}
+
+$("btnFind").onclick = findPlayerList;
+$("btnRoll").onclick = rollList;
 
 $("btnBoth").onclick = () => run("both");
 $("btnClass").onclick = () => run("class");
