@@ -62,7 +62,7 @@ header p{margin:0;color:var(--muted);font-size:.95rem}
 .wheel:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:50%}
 .wheel[aria-disabled="true"]{cursor:default}
 .wheel text{font-family:var(--display);font-weight:700;pointer-events:none;user-select:none}
-.pointer{transform-box:fill-box;transform-origin:50% 0}
+.pointer{transform-box:fill-box;transform-origin:100% 50%}
 .pointer.flick{animation:flick .14s ease-out}
 @keyframes flick{0%{transform:rotate(-16deg)}100%{transform:rotate(0)}}
 
@@ -235,17 +235,18 @@ function inkFor(hex){
   return (L + .05) / .05 > 1.05 / (L + .05) ? "#141414" : "#ffffff";
 }
 
-// Angles run clockwise from 12 o'clock, where the pointer sits.
-const C = 100, R = 92, HUB = 15;
+// Angles run clockwise from 12 o'clock. The pointer sits at 3 o'clock (POINTER degrees), so the slice it lands on
+// reads left to right, from the hub out to the rim.
+const C = 100, R = 92, HUB = 15, POINTER = 90;
 const pt = (deg, r) => [C + r * Math.sin(deg * Math.PI / 180), C - r * Math.cos(deg * Math.PI / 180)];
 
 function makeWheel(svg){
-  svg.setAttribute("viewBox", "0 -6 200 206");
+  svg.setAttribute("viewBox", "0 0 206 200");
   el("circle", {cx:C, cy:C, r:R + 5, fill:"var(--rim)"}, svg);
   const rotor = el("g", {}, svg);
   el("circle", {cx:C, cy:C, r:HUB, fill:"var(--hub)", stroke:"var(--rim)", "stroke-width":3}, svg);
   el("circle", {cx:C, cy:C, r:4, fill:"var(--rim)"}, svg);
-  const pointer = el("path", {class:"pointer", d:"M92 -5 L108 -5 L100 10 Z", fill:"var(--accent)", stroke:"var(--rim)", "stroke-width":2, "stroke-linejoin":"round"}, svg);
+  const pointer = el("path", {class:"pointer", d:"M205 92 L205 108 L190 100 Z", fill:"var(--accent)", stroke:"var(--rim)", "stroke-width":2, "stroke-linejoin":"round"}, svg);
   const w = {svg, rotor, pointer, rot:0, items:[], busy:false};
 
   w.set = items => {
@@ -273,14 +274,14 @@ function makeWheel(svg){
     fitLabels(w);
   };
   w.draw = () => rotor.setAttribute("transform", `rotate(${w.rot} ${C} ${C})`);
-  w.index = () => w.items.length ? Math.floor(mod(-w.rot, 360) / (360 / w.items.length)) % w.items.length : -1;
+  w.index = () => w.items.length ? Math.floor(mod(POINTER - w.rot, 360) / (360 / w.items.length)) % w.items.length : -1;
 
   // Spin to item i: a few full turns, landing somewhere inside the segment rather than dead center.
   w.spinTo = (i, turns, ms, onTick) => new Promise(done => {
     const s = 360 / w.items.length, start = w.rot;
     const land = i * s + s * (.15 + Math.random() * .7);
     const base = start + 360 * turns;
-    const end = base + mod(-land - base, 360);
+    const end = base + mod(POINTER - land - base, 360);
     const t0 = performance.now();
     let last = w.index();
     w.busy = true;
@@ -330,7 +331,7 @@ function setClassWheel(){
   wc.set(onWheel().map(i => ({k:i, label:CLASSES[i].name, fill:CLASSES[i].wheel, ink:CLASSES[i].ink})));
   // Keep the pointer on the class already shown, if it's still on the wheel.
   const at = wc.items.findIndex(it => it.k === state.cls);
-  if (at >= 0){ wc.rot = -(at + .5) * 360 / wc.items.length; wc.draw(); }
+  if (at >= 0){ wc.rot = POINTER - (at + .5) * 360 / wc.items.length; wc.draw(); }
 }
 
 const chips = $("chips");
@@ -486,7 +487,7 @@ archPick.onchange = () => {
   if (busy || archPick.value === "") return;
   const i = +archPick.value;
   state.arch = i;
-  wa.rot = -(i + .5) * 360 / wa.items.length; wa.draw();
+  wa.rot = POINTER - (i + .5) * 360 / wa.items.length; wa.draw();
   showArch(i); pop(resArch);
   settle(); lock(false);
 };
