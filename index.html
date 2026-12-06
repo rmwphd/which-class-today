@@ -208,7 +208,7 @@ function makeWheel(svg){
   const rotor = el("g", {}, svg);
   el("circle", {cx:C, cy:C, r:HUB, fill:"var(--hub)", stroke:"var(--rim)", "stroke-width":3}, svg);
   el("circle", {cx:C, cy:C, r:4, fill:"var(--rim)"}, svg);
-  const pointer = el("path", {class:"pointer", d:"M91 -4 L109 -4 L100 16 Z", fill:"var(--accent)", stroke:"var(--rim)", "stroke-width":2, "stroke-linejoin":"round"}, svg);
+  const pointer = el("path", {class:"pointer", d:"M92 -5 L108 -5 L100 10 Z", fill:"var(--accent)", stroke:"var(--rim)", "stroke-width":2, "stroke-linejoin":"round"}, svg);
   const w = {svg, rotor, pointer, rot:0, items:[], busy:false};
 
   w.set = items => {
