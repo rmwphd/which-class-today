@@ -90,6 +90,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .links a{font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.95rem;text-decoration:none;background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:8px 14px}
 .links a.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.save{margin-top:14px;padding:12px 14px;border:1px dashed var(--line);border-radius:10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.save p{margin:0;font-size:.95rem}
+.save a{font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.95rem;text-decoration:none;color:var(--ink);border:1px solid var(--ink);border-radius:8px;padding:7px 14px}
+.save .hint{font-size:.82rem;color:var(--muted)}
 
 /* Class toggles: which classes are on the wheel today */
 .pool{margin:26px auto 0;max-width:620px;border:0;padding:0;text-align:center}
@@ -486,7 +490,7 @@ archPick.onchange = () => {
   settle(); lock(false);
 };
 
-function renderList({title, meta, purchases, links}){
+function renderList({title, meta, purchases, links, save}){
   const card = document.createElement("div");
   card.className = "listcard";
   const h = document.createElement("h3"); h.textContent = title;
@@ -510,6 +514,22 @@ function renderList({title, meta, purchases, links}){
     nav.append(a);
   });
   card.append(nav);
+  // A rolled list can go to Listmancer's share page, where the player logs in and saves it. The link carries the
+  // list's Sappy link and name, and the Sappy link is copied too, in case the page asks for it to be pasted.
+  if (save){
+    const box = document.createElement("div"); box.className = "save";
+    const p = document.createElement("p"); p.textContent = "Rolled something really good? Save it to Listmancer so everyone can use it!";
+    const a = document.createElement("a");
+    a.href = `https://listmancer.com/upload?sappy=${encodeURIComponent(save.sappy)}&name=${encodeURIComponent(save.name)}`;
+    a.target = "_blank"; a.rel = "noopener"; a.textContent = "Share it on Listmancer";
+    const hint = document.createElement("p"); hint.className = "hint"; hint.hidden = true;
+    hint.textContent = "The list's Sappy Spellbook link is copied, in case Listmancer asks you to paste it.";
+    a.addEventListener("click", () => {
+      if (navigator.clipboard) navigator.clipboard.writeText(save.sappy).then(() => { hint.hidden = false; }, () => {});
+    });
+    box.append(p, a, hint);
+    card.append(box);
+  }
   listOut.replaceChildren(card);
 }
 
@@ -737,7 +757,8 @@ async function rollList(){
   const link = await sappyLink(k.name, list, title, true).catch(() => null);
   if (req !== listReq) return;
   status(checked ? "Listmancer checked this list against the current rules." : "Couldn't reach Listmancer to check this list, so double-check it before you play it.");
-  renderList({title, meta:"Level 6 with Look the Part (31 points) · rolled just now", purchases:list, links:[["Open in Sappy Spellbook", link]]});
+  renderList({title, meta:"Level 6 with Look the Part (31 points) · rolled just now", purchases:list,
+    links:[["Open in Sappy Spellbook", link]], save:link && {sappy:link, name:title}});
 }
 
 // Sappy Spellbook share links hold one base-32 digit per spell, in the order of the site's own `abilities` list,
