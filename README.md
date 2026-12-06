@@ -12,7 +12,10 @@ A one-page web app for Amtgarders who can't decide what to play, or who want the
 - Shows the result in large type above the wheels, on a ribbon in your class's sash color, and reminds you which sash to grab.
 - Re-spinning the class clears the old archetype, since it belonged to the old class.
 - Lets you take classes off the wheel. Left your bow at home? Tap Archer under **Classes on the wheel** and the wheel redraws without it. At least one class always stays on. Your choices are saved in your browser for next time.
-- Works on phones, needs no account, and sends no data anywhere.
+- For a caster, finds a spell list with that archetype. Pick the archetype by spinning or from the menu, then:
+  - **Find a player's list** picks a list another player shared on [Listmancer](https://listmancer.com/) with exactly that archetype or combo, with links to it there and in [Sappy Spellbook](https://mythronn.github.io/sappyspellbook/).
+  - **Roll a random list** builds a random level 6 list with Look the Part (31 points) around the archetype, checks it with Listmancer's validator, and opens it in Sappy Spellbook. It follows each archetype's cost changes and bans, such as Dervish doubling Equipment and Battlemage barring Enchantments.
+- Works on phones and needs no account. It only contacts Listmancer and Sappy Spellbook when you press a spell list button.
 
 ## Classes and archetypes
 

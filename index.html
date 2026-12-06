@@ -74,6 +74,23 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .both{display:block;margin:18px auto 0;font-family:var(--display);font-weight:800;font-size:1.35rem;letter-spacing:.08em;text-transform:uppercase;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:14px 22px;width:100%;max-width:420px;box-shadow:0 2px 0 rgba(0,0,0,.25)}
 .both:not(:disabled):active{transform:translateY(1px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
 
+/* Spell lists for casters */
+.lists{margin:22px auto 0;max-width:620px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.lists .wtitle{justify-content:center}
+.lrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.lrow .spin1{flex:1 1 11rem;max-width:none;width:auto}
+.lrow label{font-family:var(--display);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:.9rem;color:var(--muted)}
+.lrow select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px 10px;min-width:12rem}
+.lstatus{margin:0;text-align:center;color:var(--muted);font-size:.92rem;min-height:1.3em}
+.listcard{border-top:1px solid var(--line);padding-top:10px}
+.listcard h3{margin:0;font-family:var(--display);font-weight:700;font-size:1.3rem;letter-spacing:.01em}
+.listcard .meta{margin:0 0 8px;color:var(--muted);font-size:.88rem}
+.lvl{display:grid;grid-template-columns:3.2em 1fr;gap:8px;padding:5px 0;border-top:1px dashed var(--line);font-size:.95rem}
+.lvl b{font-family:var(--display);font-weight:700;color:var(--muted);letter-spacing:.04em}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.links a{font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.95rem;text-decoration:none;background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:8px 14px}
+.links a.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+
 /* Class toggles: which classes are on the wheel today */
 .pool{margin:26px auto 0;max-width:620px;border:0;padding:0;text-align:center}
 .pool legend{padding:0;margin:0 auto 4px;font-family:var(--display);font-weight:700;font-size:1.05rem;letter-spacing:.06em;text-transform:uppercase}
@@ -135,6 +152,20 @@ footer p{margin:6px 0}
     </div>
     <button type="button" class="both" id="btnBoth">Spin both</button>
 
+    <section class="lists" id="lists" hidden aria-labelledby="listsTitle">
+      <h2 class="wtitle" id="listsTitle">Spell list <small>for <span id="listsFor"></span></small></h2>
+      <div class="lrow">
+        <label for="archPick">Archetype</label>
+        <select id="archPick"></select>
+      </div>
+      <div class="lrow">
+        <button type="button" class="spin1" id="btnFind">Find a player's list</button>
+        <button type="button" class="spin1" id="btnRoll">Roll a random list</button>
+      </div>
+      <p class="lstatus" id="listStatus" aria-live="polite"></p>
+      <div id="listOut"></div>
+    </section>
+
     <fieldset class="pool">
       <legend>Classes on the wheel</legend>
       <p class="hint">Left your bow at home? Tap a class to take it off the wheel.</p>
@@ -145,7 +176,8 @@ footer p{margin:6px 0}
 
   <footer>
     <p>The class wheel starts with all twelve classes: the eight martial classes and the four casters. The archetype wheel holds the archetypes for whichever class is up, so spin a class first. Each class wears its sash color from the Amtgard Rules of Play.</p>
-    <p>Tap a wheel or press its button to spin just that one. Which classes are on the wheel is saved in this browser. Nothing is sent anywhere.</p>
+    <p>Tap a wheel or press its button to spin just that one. Which classes are on the wheel is saved in this browser.</p>
+    <p>For casters, the spell list panel fetches shared lists from <a href="https://listmancer.com/">Listmancer</a> and checks random lists with it, and builds links for <a href="https://mythronn.github.io/sappyspellbook/">Sappy Spellbook</a>. It only contacts those sites when you press one of its buttons, and sends them only the list being checked.</p>
   </footer>
 </div>
 
@@ -328,6 +360,7 @@ function resetPick(){
   resClass.textContent = "Spin the wheel";
   archWrap.hidden = true;
   $("sub").textContent = "";
+  refreshLists();
 }
 // Cycle three shades; when the count leaves the last slice next to the first in the same shade, shift it.
 const archItems = k => k.arch.map((a, i, all) => {
@@ -357,6 +390,7 @@ function settle(){
   $("kicker").textContent = "Today you play";
   $("sub").textContent = `Grab your ${k.sash} sash.`;
   $("announce").textContent = `Today you play ${k.name}${state.arch >= 0 ? ", " + wa.items[state.arch].label : ""}.`;
+  refreshLists();
 }
 
 const rnd = n => Math.floor(Math.random() * n);
@@ -373,6 +407,8 @@ function lock(on){
   $("wArch").setAttribute("aria-disabled", String(on || state.cls < 0));
   $("wClass").setAttribute("aria-disabled", String(on));
   for (const b of chips.children) b.disabled = on;
+  archPick.disabled = on;
+  $("btnFind").disabled = $("btnRoll").disabled = on || state.arch < 0;
 }
 
 async function spinClass(){
@@ -406,6 +442,204 @@ async function run(which){
   settle();
   lock(false);
 }
+
+// ---- Spell lists for casters: a player's list from Listmancer, or a random legal list opened in Sappy Spellbook.
+// Spell tables come from the Rules of Play V8.08 class pages: [name, level, cost, max (0 = no max), flags].
+// Flags: A archetype, E Enchantment, B Magic Ball, V Verbal with 20' or 50' range, Q Equipment.
+const SPELLS = {
+  Bard:[["Confidence",1,1,0,""],["Equipment: Weapon, Short",1,2,2,"Q"],["Experienced",1,2,2,""],["Insult",1,1,0,"V"],["Release",1,1,0,""],["Shove",1,1,0,"V"],["Song of Determination",1,1,1,"E"],["Empower",2,1,0,""],["Equipment: Armor, 1 Point",2,3,1,"Q"],["Greater Release",2,1,0,"V"],["Innate",2,1,4,""],["Mend",2,1,0,""],["Song of Battle",2,1,1,"E"],["Song of Visit",2,1,1,"E"],["Awe",3,1,0,"V"],["Battlefield Triage",3,1,1,"E"],["Break Concentration",3,1,4,"V"],["Extension",3,1,2,""],["Equipment: Shield, Small",3,2,1,"Q"],["Song of Freedom",3,1,1,"E"],["Amplification",4,1,4,"E"],["Equipment: Weapon, Long",4,3,1,"Q"],["Restoration",4,1,0,""],["Sleight of Mind",4,1,0,"E"],["Song of Deflection",4,1,1,"E"],["Song of Power",4,1,1,"E"],["Suppress Aura",4,1,0,"V"],["Swift",4,1,2,""],["Terror",4,1,0,"V"],["Agoraphobia",5,1,0,"V"],["Ambulant",5,1,2,""],["Discordia",5,1,1,"E"],["Equipment: Shield, Medium",5,3,1,"Q"],["Heart of the Swarm",5,1,0,"E"],["Lost",5,1,0,"V"],["Song of Survival",5,1,1,"E"],["Combat Caster",6,2,1,"A"],["Dervish",6,2,1,"A"],["Equipment: Armor, 1 Point",6,2,1,"Q"],["Legend",6,1,1,"A"],["Silver Tongue",6,1,0,"E"],["Song of Interference",6,1,1,"E"],["Stun",6,1,0,"V"]],
+  Druid:[["Barkskin",1,1,2,"E"],["Entangle",1,1,2,"B"],["Equipment: Weapon, Short",1,2,2,"Q"],["Experienced",1,2,2,""],["Harden Armor",1,1,0,"E"],["Heat Weapon",1,1,0,"V"],["Mend",1,1,0,""],["Corrosive Mist",2,1,1,"E"],["Equipment: Shield, Small",2,4,1,"Q"],["Force Bolt",2,1,2,"B"],["Gift of Earth",2,1,2,"E"],["Heal",2,1,0,""],["Innate",2,1,4,""],["Poison",2,1,0,"E"],["Release",2,1,0,""],["Stoneform",2,1,0,""],["Attuned",3,1,2,"E"],["Bear Strength",3,1,0,"E"],["Dispel Magic",3,1,0,"V"],["Extension",3,1,2,""],["Gift of Fire",3,1,2,"E"],["Greater Mend",3,1,0,""],["Icy Blast",3,1,2,"V"],["Regeneration",3,1,0,"E"],["Stoneskin",3,1,2,"E"],["Equipment: Weapon, Long",4,4,1,"Q"],["Flame Blade",4,2,2,"E"],["Gift of Water",4,1,2,"E"],["Golem",4,1,0,"E"],["Iceball",4,1,2,"B"],["Lycanthropy",4,1,2,"E"],["Swift",4,1,2,""],["Teleport",4,1,2,""],["Ambulant",5,1,2,""],["Equipment: Weapon, Great",5,5,1,"Q"],["Essence Graft",5,1,0,"E"],["Gift of Air",5,1,2,"E"],["Heart of the Swarm",5,1,2,"E"],["Ironskin",5,1,2,"E"],["Poison Glands",5,1,2,"E"],["Resurrect",5,2,0,""],["Troll Blood",5,1,2,"E"],["Avatar of Nature",6,2,1,"A"],["Call Lightning",6,1,0,"V"],["Naturalize Magic",6,1,2,"E"],["Ranger",6,2,1,"A"],["Snaring Vines",6,1,1,"E"],["Summoner",6,2,1,"A"],["Toxic Blades",6,1,0,"E"],["Word of Mending",6,1,0,""]],
+  Healer:[["Banish",1,1,0,"V"],["Blessing Against Wounds",1,1,0,"E"],["Equipment: Shield, Small",1,2,1,"Q"],["Equipment: Weapon, Short",1,3,2,"Q"],["Experienced",1,2,2,""],["Harden",1,1,0,"E"],["Heal",1,1,1,""],["Release",1,1,0,""],["Adaptive Blessing",2,1,0,"E"],["Entangle",2,1,4,"B"],["Equipment: Weapon, Hinged",2,3,1,"Q"],["Greater Release",2,1,0,"V"],["Hold Person",2,1,0,"V"],["Innate",2,2,2,""],["Sever Spirit",2,1,0,"V"],["Shove",2,1,0,"V"],["Summon Dead",2,1,0,"V"],["Adaptive Protection",3,1,0,"E"],["Astral Intervention",3,1,0,"V"],["Equipment: Shield, Medium",3,2,1,"Q"],["Extension",3,1,2,""],["Greater Harden",3,1,0,"E"],["Iceball",3,1,3,"B"],["Mend",3,1,0,""],["Raise Dead",3,1,0,""],["Resurrect",3,1,0,""],["Blessing Against Harm",4,1,2,"E"],["Circle of Protection",4,1,1,""],["Dispel Magic",4,1,0,"V"],["Greater Heal",4,1,0,""],["Imbue",4,1,2,"E"],["Protection from Projectiles",4,1,0,"E"],["Swift",4,1,2,""],["Teleport",4,1,2,""],["Abeyance",5,1,2,"B"],["Ambulant",5,1,0,""],["Blessed Aura",5,1,2,"E"],["Enlightened Soul",5,1,0,"E"],["Greater Resurrect",5,1,0,""],["Steal Life Essence",5,1,2,""],["Undead Minion",5,2,0,"E"],["Ancestral Armor",6,1,0,"E"],["Mass Healing",6,1,1,"E"],["Necromancer",6,2,1,"A"],["Persistent",6,1,0,""],["Phoenix Tears",6,1,0,"E"],["Priest",6,1,1,"A"],["Protection from Magic",6,1,0,"E"],["Stun",6,1,4,"V"],["Warder",6,2,1,"A"]],
+  Wizard:[["Banish",1,1,0,"V"],["Equipment: Weapon, Short",1,2,1,"Q"],["Experienced",1,2,2,""],["Force Barrier",1,1,0,""],["Force Bolt",1,1,8,"B"],["Heat Weapon",1,1,0,"V"],["Mend",1,1,0,""],["Shove",1,1,0,"V"],["Astral Intervention",2,1,0,"V"],["Break Concentration",2,1,0,"V"],["Entangle",2,1,3,"B"],["Innate",2,1,0,""],["Planar Grounding",2,1,0,"V"],["Release",2,1,0,""],["Suppression Bolt",2,1,3,"B"],["Teleport",2,1,2,""],["Dispel Magic",3,1,0,"V"],["Dragged Below",3,1,0,"V"],["Extension",3,1,2,""],["Greater Mend",3,1,0,""],["Hold Person",3,1,0,"V"],["Iceball",3,1,3,"B"],["Lightning Bolt",3,1,4,"B"],["Ravage",3,1,0,"V"],["Shatter Weapon",3,1,0,"V"],["Throw",3,1,0,"V"],["Destroy Armor",4,1,0,"V"],["Dimensional Rift",4,1,0,"V"],["Fireball",4,1,4,""],["Icy Blast",4,1,4,"V"],["Shatter",4,1,4,"V"],["Suppress Aura",4,1,0,"V"],["Swift",4,1,2,""],["Vampirism",4,1,0,"E"],["Wounding",4,1,0,"V"],["Ambulant",5,1,2,""],["Blessing Against Harm",5,1,2,"E"],["Contagion",5,1,0,"E"],["Equipment: Weapon, Long",5,4,1,"Q"],["Phase Bolt",5,1,4,"B"],["Pyrotechnics",5,1,2,"V"],["Steal Life Essence",5,1,2,""],["Void Touched",5,1,2,"E"],["Battlemage",6,2,1,"A"],["Elemental Barrage",6,1,2,""],["Evoker",6,2,1,"A"],["Finger of Death",6,1,0,"V"],["Persistent",6,2,0,""],["Protection from Magic",6,1,0,"E"],["Sphere of Annihilation",6,2,1,"B"],["Warlock",6,2,1,"A"],["Word of Mending",6,1,0,""]]
+};
+// Combo slices on the archetype wheel, by the archetypes they buy. Vanilla buys none; any other label is one archetype.
+const COMBOS = {
+  "CC Dervish":["Combat Caster","Dervish"], "CC Legend":["Combat Caster","Legend"], "Dervish Legend":["Dervish","Legend"],
+  "AoN Ranger":["Avatar of Nature","Ranger"], "AoN Summoner":["Avatar of Nature","Summoner"],
+  "Necro-Priest":["Necromancer","Priest"], "Battlelock":["Battlemage","Warlock"],
+};
+const archNames = label => label === "Vanilla" ? [] : COMBOS[label] || [label];
+const LM = "https://listmancer.com/api/v1";
+const SAPPY = "https://mythronn.github.io/sappyspellbook/";
+const archPick = $("archPick"), listOut = $("listOut");
+const lmCache = {}, sappyCache = {};
+let listReq = 0;  // bumped whenever the pick changes, so a slow reply for an old pick is dropped
+const status = msg => { $("listStatus").textContent = msg; };
+
+function refreshLists(){
+  listReq++;
+  const k = CLASSES[state.cls];
+  $("lists").hidden = !(k && k.caster);
+  listOut.replaceChildren(); status("");
+  if (!k || !k.caster) return;
+  $("listsFor").textContent = k.name;
+  archPick.replaceChildren(new Option("Spin or pick one…", ""), ...wa.items.map((it, i) => new Option(it.label, i)));
+  archPick.options[0].disabled = true;
+  archPick.value = state.arch >= 0 ? String(state.arch) : "";
+}
+// Picking an archetype by hand turns the wheel to it, as if it had landed there.
+archPick.onchange = () => {
+  if (busy || archPick.value === "") return;
+  const i = +archPick.value;
+  state.arch = i;
+  wa.rot = -(i + .5) * 360 / wa.items.length; wa.draw();
+  showArch(i); pop(resArch);
+  settle(); lock(false);
+};
+
+function renderList({title, meta, purchases, links}){
+  const card = document.createElement("div");
+  card.className = "listcard";
+  const h = document.createElement("h3"); h.textContent = title;
+  const m = document.createElement("p"); m.className = "meta"; m.textContent = meta;
+  card.append(h, m);
+  for (let L = 6; L >= 1; L--){
+    const here = purchases.filter(p => p.level === L);
+    if (!here.length) continue;
+    const row = document.createElement("div"); row.className = "lvl";
+    const b = document.createElement("b"); b.textContent = "Lvl " + L;
+    const s = document.createElement("span");
+    s.textContent = here.map(p => p.name + (p.number > 1 ? " ×" + p.number : "") + (p.experienced ? " (Exp.)" : "")).join(", ");
+    row.append(b, s); card.append(row);
+  }
+  const nav = document.createElement("div"); nav.className = "links";
+  links.forEach(([text, href], i) => {
+    if (!href || !(href.startsWith(SAPPY) || href.startsWith("https://listmancer.com/"))) return;
+    const a = document.createElement("a");
+    a.href = href; a.target = "_blank"; a.rel = "noopener"; a.textContent = text;
+    if (i) a.className = "alt";
+    nav.append(a);
+  });
+  card.append(nav);
+  listOut.replaceChildren(card);
+}
+
+const current = () => {
+  const k = CLASSES[state.cls], label = wa.items[state.arch].label;
+  return {k, label, archs:archNames(label)};
+};
+// The archetypes a list buys, as a sorted key: purchases are where Listmancer records them.
+const archKey = (cls, names) => {
+  const all = new Set(SPELLS[cls].filter(r => r[4].includes("A")).map(r => r[0]));
+  return names.filter(n => all.has(n)).sort().join("+");
+};
+
+async function findPlayerList(){
+  const req = ++listReq, {k, label, archs} = current();
+  listOut.replaceChildren(); status("Looking on Listmancer…");
+  try {
+    if (!lmCache[k.name]){
+      const r = await fetch(`${LM}/lists?class=${encodeURIComponent(k.name)}&per=100&exports=1&sort=rated`);
+      const d = await r.json();
+      if (!d.ok) throw new Error(d.error);
+      lmCache[k.name] = d.lists;
+    }
+  } catch { if (req === listReq) status("Couldn't reach Listmancer. Try again, or roll a random list."); return; }
+  if (req !== listReq) return;
+  const want = archKey(k.name, archs);
+  const hits = lmCache[k.name].filter(l => !l.outdated && l.list && archKey(k.name, l.list.purchases.map(p => p.name)) === want);
+  if (!hits.length){ status(`No one has shared a ${label} ${k.name} list on Listmancer yet. Roll a random one instead?`); return; }
+  const l = hits[rnd(hits.length)];
+  status(hits.length === 1 ? "The only match on Listmancer:" : `One of ${hits.length} matches on Listmancer:`);
+  renderList({title:l.name, meta:`Level ${l.level} · shared by ${(l.owner && l.owner.persona) || "a player"} on Listmancer`,
+    purchases:l.list.purchases, links:[["Open in Sappy Spellbook", l.sappy], ["View on Listmancer", l.url]]});
+}
+
+// What an archetype does to a spell's cost (Dervish, Ranger, Priest) and what it bans (Legend, Battlemage, Evoker).
+function costFor(r, archs){
+  const has = a => archs.includes(a);
+  let c = r[2];
+  if (r[4].includes("Q")) c = has("Ranger") ? 0 : has("Dervish") ? c * 2 : c;
+  if (r[4].includes("E") && has("Ranger")) c *= 2;
+  if (r[0] === "Heal" && has("Priest")) c = 0;
+  return c;
+}
+function allowed(r, archs){
+  const has = a => archs.includes(a);
+  return !(has("Legend") && r[0] === "Swift")
+    && !(has("Battlemage") && /[EB]/.test(r[4]))
+    && !(has("Evoker") && r[4].includes("V"));
+}
+
+// A random level 6 list with Look the Part. Each level gives 5 points (6 at level 6), and unused points roll down:
+// higher-level points can pay for lower-level spells, never the reverse. Buy the archetypes, then work down from
+// level 6, stopping early now and then so some points roll down. Spells with no max stop at 4.
+function generate(cls, archs){
+  // Keyed by row, not name: Bard can buy "Equipment: Armor, 1 Point" once at level 2 and again at level 6.
+  const rows = SPELLS[cls], buy = new Map();
+  const left = [0, 5, 5, 5, 5, 5, 6];  // level 6 gets Look the Part's extra point: 31 in all
+  // Spend this level's own points first, then rolled-down points from the levels above.
+  const canPay = (L, cost) => left.slice(L).reduce((a, b) => a + b, 0) >= cost;
+  const pay = (L, cost) => {
+    for (let b = L; b <= 6 && cost > 0; b++){ const take = Math.min(left[b], cost); left[b] -= take; cost -= take; }
+  };
+  for (const a of archs){ const r = rows.find(r => r[0] === a); buy.set(r, 1); pay(6, r[2]); }
+  for (let L = 6; L >= 1; L--){
+    const opts = rows.filter(r => r[1] === L && !r[4].includes("A") && r[0] !== "Experienced" && allowed(r, archs));
+    for (;;){
+      const ok = opts.filter(r => canPay(L, costFor(r, archs)) && (buy.get(r) || 0) < (r[3] || 4));
+      if (!ok.length || (L > 1 && Math.random() < .3)) break;
+      const r = ok[rnd(ok.length)];
+      pay(L, costFor(r, archs));
+      buy.set(r, (buy.get(r) || 0) + 1);
+    }
+  }
+  return [...buy].map(([r, number]) => ({name:r[0], level:r[1], number, experienced:false}));
+}
+
+async function rollList(){
+  const req = ++listReq, {k, label, archs} = current();
+  listOut.replaceChildren(); status("Rolling a random list…");
+  let list = null, checked = true, why = "";
+  for (let tries = 0; tries < 12 && !list; tries++){
+    const purchases = generate(k.name, archs);
+    try {
+      const r = await fetch(`${LM}/validate`, {method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({list:{name:"Random", class:k.name, level:6, ltp:true, nuntius:false, martial:false, purchases}})});
+      const d = await r.json();
+      if (d.ok) list = purchases; else why = d.error || "";
+    } catch { list = purchases; checked = false; }
+  }
+  if (req !== listReq) return;
+  if (!list){ status("Couldn't roll a legal list this time. " + why); return; }
+  const title = `Random ${label} ${k.name}`;
+  const link = await sappyLink(k.name, list, title, true).catch(() => null);
+  if (req !== listReq) return;
+  status(checked ? "Listmancer checked this list against the current rules." : "Couldn't reach Listmancer to check this list, so double-check it before you play it.");
+  renderList({title, meta:"Level 6 with Look the Part (31 points) · rolled just now", purchases:list, links:[["Open in Sappy Spellbook", link]]});
+}
+
+// Sappy Spellbook share links hold one base-32 digit per spell, in the order of the site's own `abilities` list,
+// with runs of zeros written @n@. Read that order from its script and match spells by level and the words in their names.
+const norm = s => s.toLowerCase().replace("equipment", "").split(/[^a-z0-9]+/).filter(Boolean).sort().join(" ");
+function parseSappy(js){
+  const names = {};
+  for (const m of js.matchAll(/const\s+(\w+)\s*=\s*\{([^{}]*?)name:\s*"([^"]+)"/g)){
+    const lv = m[2].match(/level:\s*(\d+)/);
+    names[m[1]] = norm(m[3]) + "@" + (lv ? lv[1] : "");
+  }
+  const arr = js.match(/const\s+abilities\s*=\s*\[([\s\S]*?)\]/);
+  if (!arr) throw new Error("no ability list");
+  const ids = arr[1].replace(/\/\/[^\n]*/g, "").split(",").map(s => s.trim()).filter(Boolean);
+  if (ids.some(id => !names[id])) throw new Error("unknown ability");
+  return ids.map(id => names[id]);
+}
+async function sappyLink(cls, purchases, title, ltp = false){
+  const page = SAPPY + cls.toLowerCase() + "/";
+  sappyCache[cls] = sappyCache[cls] || fetch(page + "script.js").then(r => r.ok ? r.text() : Promise.reject()).then(parseSappy);
+  const order = await sappyCache[cls], counts = order.map(() => 0);
+  for (const p of purchases){
+    const i = order.indexOf(norm(p.name) + "@" + p.level);
+    if (i < 0 || p.number > 31) return null;
+    counts[i] = p.number;
+  }
+  const exp = purchases.filter(p => p.experienced).map(p => p.name.replace(/ /g, "_"));
+  const digits = counts.map(n => n.toString(32)).join("").replace(/0+/g, z => `@${z.length}@`);
+  return `${page}#${digits}-${exp[0] || ""}-${exp[1] || ""}-${title.replace(/[^A-Za-z0-9]+/g, "_")}-${ltp ? "ltp" : "no"}`;
+}
+
+$("btnFind").onclick = findPlayerList;
+$("btnRoll").onclick = rollList;
 
 $("btnBoth").onclick = () => run("both");
 $("btnClass").onclick = () => run("class");
