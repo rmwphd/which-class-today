@@ -536,7 +536,7 @@ async function findPlayerList(){
   } catch { if (req === listReq) status("Couldn't reach Listmancer. Try again, or roll a random list."); return; }
   if (req !== listReq) return;
   const want = archKey(k.name, archs);
-  // Listmancer checks points but not archetype limits, so skip shared lists that break them.
+  // Skip shared lists that break their archetype's limits: lists published before Listmancer enforced them can.
   const obeys = l => l.list.purchases.every(p => {
     const r = SPELLS[k.name].find(r => r[0] === p.name && r[1] === p.level);
     return !r || allowed(r, archs);
@@ -718,7 +718,7 @@ async function rollList(){
   const title = `Random ${label} ${k.name}`;
   const link = await sappyLink(k.name, list, title, true).catch(() => null);
   if (req !== listReq) return;
-  status(checked ? "Follows the archetype's limits, and Listmancer confirmed the points add up." : "Follows the archetype's limits, but Listmancer couldn't be reached to check the points, so double-check them.");
+  status(checked ? "Listmancer checked this list against the current rules." : "Couldn't reach Listmancer to check this list, so double-check it before you play it.");
   renderList({title, meta:"Level 6 with Look the Part (31 points) · rolled just now", purchases:list, links:[["Open in Sappy Spellbook", link]]});
 }
 
