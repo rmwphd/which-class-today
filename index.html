@@ -586,7 +586,8 @@ const FAVORS = {
   "Necromancer":      [[r => r[5] === "Death", 3]],                                        // Death school becomes Charge x3
   "Priest":           [[r => r[0] === "Heal", 3], [r => r[4] === "Meta-Magic", 2]],        // Heal free; Meta-Magic Charge x3
   "Warder":           [[r => r[5] === "Protection", 3]],                                   // Protection doubles
-  "Battlemage":       [[r => r[0] === "Ambulant", 4]],                                     // Ambulant unlimited
+  "Battlemage":       [[r => r[0] === "Ambulant", 4],                                      // Ambulant unlimited
+                       [r => ["Persistent", "Elemental Barrage"].includes(r[0]), 0]],    // useless with no Enchantments or Magic Balls
   "Evoker":           [[r => r[0] === "Elemental Barrage", 12]],                           // Elemental Barrage Charge x10
   "Warlock":          [[r => (isVerbal(r) || isBall(r)) && ["Death", "Flame"].includes(r[5]), 3]],  // Death and Flame double
 };
@@ -597,7 +598,12 @@ const FAVORS = {
 // for that combo only. Spell names match the Rules of Play exactly; add "@level" to target one row of a spell listed
 // at two levels, like "Equipment: Armor, 1 Point@6".
 const PICKS = {
+  // Innate is per life for Healers, so most Healer lists take it; other casters only sometimes.
+  Healer: {"Innate": 8},
+  Bard: {"Innate": .3}, Druid: {"Innate": .3}, Wizard: {"Innate": .3},
 };
+// Baseline weights before FAVORS and PICKS, tuned so random lists look like lists shared on Listmancer.
+const BASE = {"Experienced": 1.6};
 
 // Catch typos in PICKS: an unknown name would otherwise just do nothing.
 for (const [key, picks] of Object.entries(PICKS)){
@@ -607,65 +613,91 @@ for (const [key, picks] of Object.entries(PICKS)){
     if (!known.some(c => SPELLS[c].some(r => r[0] === spell || r[0] + "@" + r[1] === spell))) console.warn(`PICKS: no spell "${spell}" for ${key}`);
 }
 
-const REPEAT = .6;  // each copy already bought makes another copy less likely, so lists don't fill up on one spell
-const STOP = .43;   // chance to stop and roll points down: .3 when every option weighs 1, lower when favorites are open
+// How many copies to buy when a spell is picked: two is likeliest, then one or four, then three, then five or more.
+const COPIES = n => ({1: 3, 2: 5, 3: 2, 4: 3})[n] ?? 1;
+const NO_MAX = 6;  // most copies of a spell that has no max
+// Chance at each pick to stop buying at this level and roll the rest down. Real lists spend lightly at levels 6 to 4
+// and catch up at 3, 2 and 1: over half spend 8 or more points at level 1.
+const STOP = {6: .4, 5: .25, 4: .35, 3: .3, 2: .35};
 
-function weightFor(r, cls, label, archs, owned){
-  let w = 1;
+function weightFor(r, cls, label, archs){
+  let w = BASE[r[0]] ?? 1;
   for (const a of archs) for (const [match, f] of FAVORS[a] || []) if (match(r)) w *= f;
   for (const key of [cls, ...archs, ...(archNames(label).length > 1 ? [label] : [])]){
     const picks = PICKS[key] || {};
     const f = picks[r[0] + "@" + r[1]] ?? picks[r[0]];
     if (f !== undefined) w *= f;
   }
-  return w * REPEAT ** owned;
+  return w;
 }
+const pickWeighted = (items, ws) => {
+  let x = Math.random() * ws.reduce((a, b) => a + b, 0), i = 0;
+  while (i < items.length - 1 && x >= ws[i]) x -= ws[i++];
+  return items[i];
+};
 
 // A random level 6 list with Look the Part. Each level gives 5 points (6 at level 6), and unused points roll down:
 // higher-level points can pay for lower-level spells, never the reverse. Buy the archetypes, then work down from
-// level 6, picking spells by weight and now and then stopping so some points roll down. Spells with no max stop at 4.
+// level 6: pick a spell by weight, buy a few copies of it, and now and then stop to roll the rest down.
 function generate(cls, archs, label){
   // Keyed by row, not name: Bard can buy "Equipment: Armor, 1 Point" once at level 2 and again at level 6.
-  const rows = SPELLS[cls], buy = new Map(), boosted = new Set();
-  // Experienced boosts one bought per-life or per-refresh Verbal of 4th level or lower; each copy boosts a different one.
-  // Like Sappy Spellbook, skip Verbals that already have a Charge, including Death spells Necromancer makes Charge x3.
-  const boostable = () => [...buy.keys()].filter(r => isVerbal(r) && r[1] <= 4 && /\/(Life|Refresh)/.test(r[7])
-    && !/Charge/.test(r[7]) && !(archs.includes("Necromancer") && r[5] === "Death") && !boosted.has(r));
+  const rows = SPELLS[cls], buy = new Map(), charged = new Set();
   const left = [0, 5, 5, 5, 5, 5, 6];  // level 6 gets Look the Part's extra point: 31 in all
+  const unspent = () => left.reduce((a, b) => a + b, 0);
   // Spend this level's own points first, then rolled-down points from the levels above.
-  const canPay = (L, cost) => left.slice(L).reduce((a, b) => a + b, 0) >= cost;
+  const room = L => left.slice(L).reduce((a, b) => a + b, 0);
   const pay = (L, cost) => {
     for (let b = L; b <= 6 && cost > 0; b++){ const take = Math.min(left[b], cost); left[b] -= take; cost -= take; }
   };
+  // Experienced makes one bought per-life or per-refresh Verbal of 4th level or lower chargeable; each copy covers a
+  // different Verbal. One that's already chargeable can't take it: a Charge in its frequency, or a Death spell
+  // under Necromancer, which makes those Charge x3. Sappy Spellbook drops any pick that breaks this.
+  const chargeable = () => [...buy.keys()].filter(r => isVerbal(r) && r[1] <= 4 && /\/(Life|Refresh)/.test(r[7])
+    && !/Charge/.test(r[7]) && !(archs.includes("Necromancer") && r[5] === "Death") && !charged.has(r));
+  // Copies of r still allowed: its max (or NO_MAX), what's affordable from level L, and for Experienced, open Verbals.
+  const most = (r, L) => {
+    const c = costFor(r, archs);
+    let n = (r[3] || NO_MAX) - (buy.get(r) || 0);
+    if (c > 0) n = Math.min(n, Math.floor(room(L) / c));
+    if (r[0] === "Experienced") n = Math.min(n, chargeable().length);
+    return Math.max(0, n);
+  };
+  const take = (r, n, L) => {
+    pay(L, n * costFor(r, archs));
+    buy.set(r, (buy.get(r) || 0) + n);
+    if (r[0] === "Experienced") for (let i = 0; i < n; i++){ const v = chargeable(); charged.add(v[rnd(v.length)]); }
+  };
+
   for (const a of archs){ const r = rows.find(r => r[0] === a); buy.set(r, 1); pay(6, r[2]); }
   for (let L = 6; L >= 1; L--){
-    const opts = rows.filter(r => r[1] === L && !isArch(r) && allowed(r, archs));
+    // A weight of 0 (Persistent for a Battlemage, or a pick set to 0) means never.
+    const opts = rows.filter(r => r[1] === L && !isArch(r) && allowed(r, archs) && weightFor(r, cls, label, archs) > 0);
     for (;;){
-      const ok = opts.filter(r => canPay(L, costFor(r, archs)) && (buy.get(r) || 0) < (r[3] || 4)
-        && (r[0] !== "Experienced" || boostable().length > 0));
-      const ws = ok.map(r => weightFor(r, cls, label, archs, buy.get(r) || 0));
-      const total = ws.reduce((a, b) => a + b, 0);
-      // Stopping competes with the spells as one more option, so heavily favored spells usually get bought first.
-      // Only stop when the levels below can soak up every point still unspent, their own and any rolled down, or the
-      // points would go to waste (Warlock bans most low-level spells, so its points have to be spent high).
-      const pool = left.reduce((x, y) => x + y, 0);
-      const below = rows.filter(q => q[1] < L && !isArch(q) && allowed(q, archs)).reduce((t, q) => {
-        const room = Math.max(0, (q[3] || 4) - (buy.get(q) || 0));
-        return t + costFor(q, archs) * (q[0] === "Experienced" ? Math.min(room, boostable().length) : room);
-      }, 0);
-      const stop = L > 1 && below >= pool ? STOP * ok.length : 0;
-      if (!total) break;
-      let x = Math.random() * (total + stop);
-      if (x >= total) break;
-      let i = 0;
-      while (i < ws.length - 1 && x >= ws[i]) x -= ws[i++];
-      const r = ok[i];
-      pay(L, costFor(r, archs));
-      buy.set(r, (buy.get(r) || 0) + 1);
-      if (r[0] === "Experienced"){ const v = boostable(); boosted.add(v[rnd(v.length)]); }
+      // Stop only when the levels below can still spend every unspent point, their own and any rolled down, on spells
+      // worth having (weight .5 or more); otherwise points would go to waste or to filler like a Warlock's Innate.
+      const below = rows.filter(q => q[1] < L && !isArch(q) && allowed(q, archs) && weightFor(q, cls, label, archs) >= .5)
+        .reduce((t, q) => t + costFor(q, archs) * Math.min((q[3] || NO_MAX) - (buy.get(q) || 0), q[0] === "Experienced" ? chargeable().length : 99), 0);
+      const mayStop = L > 1 && below >= unspent();
+      const fresh = opts.filter(r => !buy.has(r) && most(r, L) > 0);
+      if (!fresh.length){
+        // Nothing new to buy here. Roll down if the levels below can use the points, or else top up a spell
+        // already bought, one copy at a time.
+        if (mayStop) break;
+        const more = opts.filter(r => buy.has(r) && most(r, L) > 0);
+        if (!more.length) break;
+        take(pickWeighted(more, more.map(r => weightFor(r, cls, label, archs))), 1, L);
+        continue;
+      }
+      // Stopping competes with the open spells by weight: with ordinary spells it happens STOP[L] of the time, more
+      // often when only weak picks are left (Innate is a Warlock's only 2nd-level option) and less with favorites open.
+      const ws = fresh.map(r => weightFor(r, cls, label, archs)), total = ws.reduce((a, b) => a + b, 0);
+      if (mayStop && Math.random() * (total + STOP[L] / (1 - STOP[L]) * fresh.length) >= total) break;
+      const r = pickWeighted(fresh, ws);
+      const ns = Array.from({length: most(r, L)}, (_, i) => i + 1);
+      take(r, pickWeighted(ns, ns.map(COPIES)), L);
     }
   }
-  return [...buy].map(([r, number]) => ({name:r[0], level:r[1], number, experienced:boosted.has(r)}));
+  return [...buy].map(([r, number]) => ({name:r[0], level:r[1], number, experienced:charged.has(r)}));
 }
 
 async function rollList(){
