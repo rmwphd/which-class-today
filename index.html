@@ -94,6 +94,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .save p{margin:0;font-size:.95rem}
 .save a{font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.95rem;text-decoration:none;color:var(--ink);border:1px solid var(--ink);border-radius:8px;padding:7px 14px}
 .save .hint{font-size:.82rem;color:var(--muted)}
+.save .manual{font:inherit;font-size:.8rem;width:100%;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 8px}
 
 /* Class toggles: which classes are on the wheel today */
 .pool{margin:26px auto 0;max-width:620px;border:0;padding:0;text-align:center}
@@ -514,20 +515,32 @@ function renderList({title, meta, purchases, links, save}){
     nav.append(a);
   });
   card.append(nav);
-  // A rolled list can go to Listmancer's share page, where the player logs in and saves it. The link carries the
-  // list's Sappy link and name, and the Sappy link is copied too, in case the page asks for it to be pasted.
+  // A rolled list can go to Listmancer's share page, where the player logs in and saves it. Listmancer takes a pasted
+  // Sappy link there, so the button copies it; the link also carries it as ?sappy= and ?name= for when the page
+  // learns to fill itself in. If the clipboard is blocked, the Sappy link shows in a box to copy by hand.
   if (save){
     const box = document.createElement("div"); box.className = "save";
     const p = document.createElement("p"); p.textContent = "Rolled something really good? Save it to Listmancer so everyone can use it!";
     const a = document.createElement("a");
     a.href = `https://listmancer.com/upload?sappy=${encodeURIComponent(save.sappy)}&name=${encodeURIComponent(save.name)}`;
-    a.target = "_blank"; a.rel = "noopener"; a.textContent = "Share it on Listmancer";
-    const hint = document.createElement("p"); hint.className = "hint"; hint.hidden = true;
-    hint.textContent = "The list's Sappy Spellbook link is copied, in case Listmancer asks you to paste it.";
+    a.target = "_blank"; a.rel = "noopener"; a.textContent = "Copy it and open Listmancer";
+    const hint = document.createElement("p"); hint.className = "hint";
+    hint.textContent = "Then paste it into the box on Listmancer's Share a list page and press Check the list.";
+    const manual = document.createElement("input");
+    manual.type = "text"; manual.readOnly = true; manual.value = save.sappy; manual.hidden = true;
+    manual.className = "manual"; manual.setAttribute("aria-label", "Sappy Spellbook link for this list");
+    manual.addEventListener("focus", () => manual.select());
+    const blocked = () => {
+      manual.hidden = false;
+      hint.textContent = "Couldn't copy it for you. Copy this link, then paste it into the box on Listmancer's Share a list page.";
+    };
     a.addEventListener("click", () => {
-      if (navigator.clipboard) navigator.clipboard.writeText(save.sappy).then(() => { hint.hidden = false; }, () => {});
+      if (!navigator.clipboard) return blocked();
+      navigator.clipboard.writeText(save.sappy).then(
+        () => { hint.textContent = "Copied! Paste it into the box on Listmancer's Share a list page and press Check the list."; },
+        blocked);
     });
-    box.append(p, a, hint);
+    box.append(p, a, hint, manual);
     card.append(box);
   }
   listOut.replaceChildren(card);
