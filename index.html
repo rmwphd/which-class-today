@@ -150,8 +150,8 @@ footer p{margin:6px 0}
 </div>
 
 <script>
-// Sash colors are each class's garb requirement (Rules of Play V8.08). Casters (caster:true) may combine archetypes in play;
-// for now their archetype wheel offers each archetype on its own. `wheel` fills the class wheel; `tones` fill the archetype wheel.
+// Sash colors are each class's garb requirement (Rules of Play V8.08). Casters (caster:true) may combine archetypes in play,
+// so their archetype wheels add the combos that work. `wheel` fills the class wheel; `tones` fill the archetype wheel.
 const CLASSES = [
   {name:"Anti-Paladin", sash:"metallic silver", wheel:"url(#g-silver)", css:"linear-gradient(135deg,#f4f6f9,#aab2bc 55%,#e3e7eb)", ink:"#1d2126",
    tones:["#d6dbe1","#f1f3f6","#a9b1ba"], arch:["Vanilla","Corrupter","Infernal"]},
@@ -162,11 +162,11 @@ const CLASSES = [
   {name:"Barbarian", sash:"white", wheel:"#faf8f2", ink:"#1a1a1a",
    tones:["#fbf9f4","#ebe5d6","#d9d1bd"], arch:["Vanilla","Raider","Berserker","Dodgeball Champion"]},
   {name:"Bard", sash:"light blue", wheel:"#8ec5ea", ink:"#0d2233", caster:true,
-   tones:["#8ec5ea","#c3e1f5","#5ea6d6"], arch:["Vanilla","Combat Caster","Dervish","Legend"]},
+   tones:["#8ec5ea","#c3e1f5","#5ea6d6"], arch:["Vanilla","Combat Caster","Dervish","Legend","CC Dervish","CC Legend","Dervish Legend"]},
   {name:"Druid", sash:"brown", wheel:"#7a4f2a", ink:"#ffffff", caster:true,
-   tones:["#7a4f2a","#a87a4f","#553417"], arch:["Vanilla","Avatar of Nature","Ranger","Summoner"]},
+   tones:["#7a4f2a","#a87a4f","#553417"], arch:["Vanilla","Avatar of Nature","Ranger","Summoner","AoN Ranger","AoN Summoner"]},
   {name:"Healer", sash:"red", wheel:"#c3262e", ink:"#ffffff", caster:true,
-   tones:["#c3262e","#e2676c","#8e171d"], arch:["Vanilla","Necromancer","Priest","Warder"]},
+   tones:["#c3262e","#e2676c","#8e171d"], arch:["Vanilla","Necromancer","Priest","Warder","Necro-Priest"]},
   {name:"Monk", sash:"gray", wheel:"#6f7378", ink:"#ffffff",
    tones:["#6f7378","#9a9ea3","#4f5256"], arch:["Vanilla","Medium","Mystic","Ultimate Frisbee"]},
   {name:"Paladin", sash:"metallic gold", wheel:"url(#g-gold)", css:"linear-gradient(135deg,#f7de8a,#c4921f 55%,#f0d27a)", ink:"#2a1c00",
@@ -176,7 +176,7 @@ const CLASSES = [
   {name:"Warrior", sash:"purple", wheel:"#6a3a9e", ink:"#ffffff",
    tones:["#6a3a9e","#9468c6","#4a2475"], arch:["Vanilla","Marauder","Juggernaut"]},
   {name:"Wizard", sash:"yellow", wheel:"#f2cf1d", ink:"#241c00", caster:true,
-   tones:["#f2cf1d","#f8e47a","#c9a800"], arch:["Vanilla","Battlemage","Evoker","Warlock"]},
+   tones:["#f2cf1d","#f8e47a","#c9a800"], arch:["Vanilla","Battlemage","Evoker","Warlock","Battlelock"]},
 ];
 
 const NS = "http://www.w3.org/2000/svg";
@@ -329,8 +329,9 @@ function resetPick(){
   archWrap.hidden = true;
   $("sub").textContent = "";
 }
-const archItems = k => k.arch.map((a, i) => {
-  const fill = k.tones[i % 3 === 0 && i > 0 ? 1 : i % 3];
+// Cycle three shades; when the count leaves the last slice next to the first in the same shade, shift it.
+const archItems = k => k.arch.map((a, i, all) => {
+  const fill = k.tones[i === all.length - 1 && i > 0 && all.length % 3 === 1 ? 1 : i % 3];
   return {label:a, fill, ink:inkFor(fill)};
 });
 

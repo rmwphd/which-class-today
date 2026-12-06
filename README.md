@@ -22,16 +22,16 @@ A one-page web app for Amtgarders who can't decide what to play, or who want the
 | Archer | Orange | Vanilla, Sniper, Artificer, No Bow 🙁 |
 | Assassin | Black | Vanilla, Rogue, Spy |
 | Barbarian | White | Vanilla, Raider, Berserker, Dodgeball Champion |
-| Bard | Light blue | Vanilla, Combat Caster, Dervish, Legend |
-| Druid | Brown | Vanilla, Avatar of Nature, Ranger, Summoner |
-| Healer | Red | Vanilla, Necromancer, Priest, Warder |
+| Bard | Light blue | Vanilla, Combat Caster, Dervish, Legend, CC Dervish, CC Legend, Dervish Legend |
+| Druid | Brown | Vanilla, Avatar of Nature, Ranger, Summoner, AoN Ranger, AoN Summoner |
+| Healer | Red | Vanilla, Necromancer, Priest, Warder, Necro-Priest |
 | Monk | Gray | Vanilla, Medium, Mystic, Ultimate Frisbee |
 | Paladin | Metallic gold | Vanilla, Guardian, Inquisitor |
 | Scout | Green | Vanilla, Hunter, Apex |
 | Warrior | Purple | Vanilla, Marauder, Juggernaut |
-| Wizard | Yellow | Vanilla, Battlemage, Evoker, Warlock |
+| Wizard | Yellow | Vanilla, Battlemage, Evoker, Warlock, Battlelock |
 
-Classes, sashes and archetypes follow the Amtgard Rules of Play V8.08. Casters may take more than one archetype in play. For now the archetype wheel offers each caster archetype on its own.
+Classes, sashes and archetypes follow the Amtgard Rules of Play V8.08. Casters may take more than one archetype in play, so each caster's wheel also offers the combos that work: CC is Combat Caster, AoN is Avatar of Nature, and Battlelock is Battlemage plus Warlock.
 
 Every pick on a wheel is equally likely. To add, remove, or rename a class or archetype, edit the `CLASSES` list near the top of the script in `index.html`. The wheels redraw themselves from it.
 
