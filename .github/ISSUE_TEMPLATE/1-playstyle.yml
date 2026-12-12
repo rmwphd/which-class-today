@@ -1,0 +1,41 @@
+name: Suggest a playstyle
+description: Add an option to a class's playstyle wheel.
+title: "Playstyle: "
+labels: ["playstyle"]
+body:
+  - type: dropdown
+    id: class
+    attributes:
+      label: Class
+      description: Which class's wheel should it go on?
+      options:
+        - Anti-Paladin
+        - Archer
+        - Assassin
+        - Barbarian
+        - Bard
+        - Druid
+        - Healer
+        - Monk
+        - Paladin
+        - Scout
+        - Warrior
+        - Wizard
+        - Every class
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Playstyle name
+      description: What should the wheel say? Keep it short enough to fit on a slice.
+      placeholder: Dodgeball Champion
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How do you play it?
+      description: Is it an archetype, an archetype combo, or one just for fun? What does a player do differently?
+    validations:
+      required: true

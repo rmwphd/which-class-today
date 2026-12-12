@@ -113,6 +113,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .pool-note{margin:8px 0 0;font-size:.85rem;color:var(--muted);min-height:1.2em}
 
 footer{margin-top:28px;color:var(--muted);font-size:.85rem;max-width:68ch}
+.feedback{margin:0 0 14px;padding:12px 14px;border:1px dashed var(--line);border-radius:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
+.feedback p{margin:0;flex:1 1 20rem;font-size:.92rem}
+.feedback a{flex:none;font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.95rem;text-decoration:none;color:var(--ink);border:1px solid var(--ink);border-radius:8px;padding:7px 14px}
+.feedback a:hover{background:var(--surface)}
 footer p{margin:6px 0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.landed,.pointer.flick{animation:none}}
@@ -187,6 +191,10 @@ footer p{margin:6px 0}
   </main>
 
   <footer>
+    <div class="feedback">
+      <p>Got a playstyle the wheel is missing, an idea for a feature, or a bug to report? Open an issue on GitHub and tell me about it.</p>
+      <a href="https://github.com/rmwphd/which-class-today/issues/new/choose" target="_blank" rel="noopener">Open an issue on GitHub</a>
+    </div>
     <p>The class wheel starts with all twelve classes: the eight martial classes and the four casters. The playstyle wheel holds the playstyles for whichever class is up, mostly its archetypes plus a few for fun, so spin a class first. Each class wears its sash color from the Amtgard Rules of Play.</p>
     <p>Tap a wheel or press its button to spin just that one. YOLO it skips the wheels and picks a class, a playstyle and, for casters, a random spell list in one go. Which classes are on the wheel is saved in this browser.</p>
     <p>For casters, the spell list panel fetches shared lists from <a href="https://listmancer.com/">Listmancer</a> and checks random lists with it, and builds links for <a href="https://mythronn.github.io/sappyspellbook/">Sappy Spellbook</a>. It only contacts those sites when you press one of its buttons or YOLO it onto a caster, and sends them only the list being checked.</p>

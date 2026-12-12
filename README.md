@@ -40,6 +40,10 @@ To steer random spell lists toward what people actually play, add weights to `PI
 
 Every pick on a wheel is equally likely. To add, remove, or rename a class or playstyle, edit the `CLASSES` list near the top of the script in `index.html`. The wheels redraw themselves from it.
 
+## Suggestions and bugs
+
+Want a playstyle the wheel is missing, have an idea for a feature, or found a bug? [Open an issue](https://github.com/rmwphd/which-class-today/issues/new/choose) and pick the form that fits. The site's footer links there too.
+
 ## Host your own copy
 
 The whole app is one file, `index.html`. It has no build step and no dependencies to install.

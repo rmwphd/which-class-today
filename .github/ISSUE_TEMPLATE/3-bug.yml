@@ -1,0 +1,26 @@
+name: Report a bug
+description: Something on the site is broken or wrong.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What went wrong?
+      description: What did you expect to happen, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How do I make it happen?
+      description: What did you press, and what class, playstyle or spell list was showing?
+      placeholder: |
+        1. Spin both and land on Wizard
+        2. Press Roll a random list
+        3. ...
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: iPhone, Safari
